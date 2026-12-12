@@ -93,7 +93,9 @@ rm -rf "$SDL"; mkdir -p "$SDL/include"
 python3 -I -c 'import sys, zipfile; open(sys.argv[2], "wb").write(zipfile.ZipFile(sys.argv[1]).read("sdl2dll/dll/libSDL2-2.0.so"))' \
     "$DL/$SDL_WHEEL" "$SDL/libSDL2-2.0.so.0"
 cp -r /usr/include/SDL2 /usr/include/X11 "$SDL/include/"
-cp /usr/include/x86_64-linux-gnu/SDL2/_real_SDL_config.h "$SDL/include/SDL2/SDL_config.h"
+# No Debian/Ubuntu o SDL_config.h do sistema só redireciona para o da arquitetura; no Arch ele já é o real.
+REAL_CFG=/usr/include/x86_64-linux-gnu/SDL2/_real_SDL_config.h
+if [ -f "$REAL_CFG" ]; then cp "$REAL_CFG" "$SDL/include/SDL2/SDL_config.h"; fi
 
 fetch "$PY_URL" "$DL/$PY_TGZ" "$PY_SHA"
 if [ ! -x "$TOOL" ]; then
@@ -151,7 +153,10 @@ echo "$XCB_DEBS" | while read -r path sha; do
     [ -n "$path" ] || continue
     deb="$DL/$(basename "$path")"
     fetch "$JAMMY/$path" "$deb" "$sha"
-    X="$(mktemp -d)"; dpkg-deb -x "$deb" "$X"
+    X="$(mktemp -d)"
+    # .deb = arquivo "ar" com um data.tar.*; sem dpkg-deb (Arch), o bsdtar abre os dois.
+    if command -v dpkg-deb >/dev/null; then dpkg-deb -x "$deb" "$X"
+    else bsdtar -xOf "$deb" 'data.tar.*' | bsdtar -xf - -C "$X"; fi
     cp -L "$X"/usr/lib/x86_64-linux-gnu/*.so.[0-9] "$SITE/PySide6/Qt/lib/"
     rm -rf "$X"
 done

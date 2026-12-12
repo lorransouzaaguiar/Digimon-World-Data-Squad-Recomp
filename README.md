@@ -145,12 +145,23 @@ Widescreen is the port's own work, not a PCSX2 patch: hooks on the game's projec
 (`sceVu0ViewScreenMatrix`) and a filter on what is sent to the graphics synthesizer.
 
 - The 3D scenery gets wider, without stretching, and nothing disappears at the screen edges.
-- Text and movies stay 4:3 in the middle of the screen; the dialogue box and full-screen menu
-  backgrounds go from edge to edge; menu panels stay 4:3.
+- Movies stay 4:3 in the middle of the screen; full-screen menu backgrounds go from edge to edge
+  and menu panels stay 4:3.
+- The dialogue box goes from edge to edge in the original's layout: portrait in the left corner,
+  name and line beside it. In scenes with black bars, the subtitle (name and line) sits in the
+  right place.
+- The "Now Loading" screen and scene flashes go from edge to edge.
 - The DATS rooms, drawn for a 4:3 screen, are zoomed in so their edges do not show.
 - With **4:3** the picture is identical to the original (checked frame by frame).
 
-Known: the story scene of the first visit to DATS headquarters still showed in 4:3 in one report.
+The supported aspect ratios are **4:3, 16:9 and 21:9**. At 21:9 the launcher shows two more options:
+
+- **Ultrawide field of view**: the scenery was not made for such a wide view. In **hybrid** mode
+  (default) the scene widens up to the 16:9 field of view and the rest becomes zoom (a little is
+  cut at the top and bottom); **maximum** shows everything that fits, and in some places the end
+  of the scenery is visible at the sides.
+- **16:9 dialogue box**: instead of going from edge to edge, the box sits in the middle with the
+  width it would have on a 16:9 screen.
 
 ## Controls
 
@@ -174,12 +185,17 @@ fullscreen. Anything not saved inside the game is lost, as when closing the wind
 
 ## Building from source
 
-The build machine is Linux (Ubuntu 26.04 on WSL2 is what is used); the Windows build is
-cross-compiled from it.
+The build machine is Linux (Ubuntu 26.04 on WSL2 and CachyOS, Arch-based, are what is used); the
+Windows build is cross-compiled from it.
 
 ```bash
+# Ubuntu / Debian
 sudo apt install git cmake ninja-build clang python3 python3-venv curl unzip p7zip-full \
     libsdl2-dev libvulkan-dev libx11-dev
+# Arch / CachyOS
+sudo pacman -S --needed git cmake ninja clang python curl unzip 7zip sdl2-compat \
+    vulkan-icd-loader libx11
+
 git clone --recursive https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp.git
 cd Digimon-World-Data-Squad-Recomp
 scripts/setup.sh                 # toolkit submodule, this project's patch, recompiler tools, wgpu-native
@@ -196,7 +212,8 @@ Compiling the generated code needs several GB of RAM; lower `-j` if the build ru
 The generated code needs clang (it uses `musttail`); GCC does not work.
 
 `DWDS_RES=1440 DWDS_ASPECT=21:9 ./run.sh --direct` sets the internal resolution and the aspect ratio
-without the launcher.
+without the launcher. When running from source, **F5** writes a debugging state to
+`save_data/states/`, to repeat that point of the game without a window (`--load-state`).
 
 ### Windows build (cross-compiled on Linux)
 
@@ -222,10 +239,17 @@ Windows. The packaged executables contain the recompiled game code; disc data is
 
 ## Reporting a problem
 
-In the launcher: **Support → Create report**, and attach the text file to an
-[issue](https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp/issues). It carries the
-system, the options and the end of the last log. Say where in the game it happened; a memory card
-save near the spot helps. Never attach game files.
+In the launcher: **Support → Report a problem**. The button opens a new
+[issue](https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp/issues) in your
+browser, already filled in with the system, the graphics card and the options, and writes a
+`relato-….zip` file with the report and the game's whole log (without your home folder's name),
+opening its folder.
+
+1. Describe what happened and where in the game.
+2. Drag the `.zip` into the issue's text box: the log is what lets the cause be found.
+3. Check it and send it with your GitHub account. The launcher sends nothing on its own.
+
+A memory card save near the spot helps. Never attach game files.
 
 ## For developers
 

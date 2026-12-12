@@ -144,12 +144,22 @@ O widescreen é trabalho próprio do port, não um patch do PCSX2: hooks na proj
 (`sceVu0ViewScreenMatrix`) e um filtro no que é enviado ao sintetizador gráfico.
 
 - O cenário 3D fica mais largo, sem esticar, e nada some nas bordas da tela.
-- Texto e vídeos ficam em 4:3 no meio da tela; a caixa de diálogo e os fundos dos menus de tela
-  cheia vão de ponta a ponta; os painéis dos menus ficam em 4:3.
+- Vídeos ficam em 4:3 no meio da tela; os fundos dos menus de tela cheia vão de ponta a ponta e
+  os painéis dos menus ficam em 4:3.
+- A caixa de diálogo vai de ponta a ponta no arranjo do original: retrato no canto esquerdo, nome
+  e fala ao lado. Nas cenas com faixas pretas, a legenda (nome e fala) fica no lugar certo.
+- A tela "Now Loading" e os clarões das cenas vão de ponta a ponta.
 - As salas da DATS, desenhadas para tela 4:3, ganham um zoom para as bordas não aparecerem.
 - Em **4:3** a imagem é idêntica à original (conferido quadro a quadro).
 
-Conhecido: a cena de história da primeira ida à sede da DATS ainda apareceu em 4:3 num relato.
+As proporções com suporte são **4:3, 16:9 e 21:9**. Em 21:9 o launcher mostra duas opções a mais:
+
+- **Campo de visão no ultrawide**: os cenários não foram feitos para uma visão tão larga. No modo
+  **híbrido** (padrão) a cena alarga até o campo de visão do 16:9 e o resto vira zoom (corta um
+  pouco em cima e embaixo); no **máximo** aparece tudo o que cabe, e em alguns lugares dá para ver
+  o fim do cenário nas laterais.
+- **Caixa de diálogo em 16:9**: em vez de ir de ponta a ponta, a caixa fica no meio com a largura
+  que teria numa tela 16:9.
 
 ## Controles
 
@@ -174,12 +184,17 @@ fechar a janela.
 
 ## Compilando a partir do código
 
-A máquina de build é Linux (a usada é Ubuntu 26.04 no WSL2); o build de Windows é compilação
-cruzada a partir dela.
+A máquina de build é Linux (as usadas são Ubuntu 26.04 no WSL2 e CachyOS, baseado no Arch); o
+build de Windows é compilação cruzada a partir dela.
 
 ```bash
+# Ubuntu / Debian
 sudo apt install git cmake ninja-build clang python3 python3-venv curl unzip p7zip-full \
     libsdl2-dev libvulkan-dev libx11-dev
+# Arch / CachyOS
+sudo pacman -S --needed git cmake ninja clang python curl unzip 7zip sdl2-compat \
+    vulkan-icd-loader libx11
+
 git clone --recursive https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp.git
 cd Digimon-World-Data-Squad-Recomp
 scripts/setup.sh                 # submódulo do toolkit, patch do projeto, ferramentas do recompilador, wgpu-native
@@ -195,7 +210,9 @@ cmake --build build -j$(nproc)
 Compilar o código gerado pede vários GB de RAM; diminua o `-j` se faltar memória. O código gerado
 precisa do clang (usa `musttail`); o GCC não serve.
 
-`DWDS_RES=1440 DWDS_ASPECT=21:9 ./run.sh --direct` escolhe a resolução interna e a proporção sem o launcher.
+`DWDS_RES=1440 DWDS_ASPECT=21:9 ./run.sh --direct` escolhe a resolução interna e a proporção sem o
+launcher. Rodando a partir do código, **F5** grava um estado de depuração em `save_data/states/`,
+para repetir aquele ponto do jogo sem janela (`--load-state`).
 
 ### Build de Windows (compilação cruzada no Linux)
 
@@ -222,10 +239,16 @@ disco nunca entram.
 
 ## Relatando um problema
 
-No launcher: **Suporte → Gerar relatório**, e anexe o arquivo de texto a uma
-[issue](https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp/issues). Ele traz o
-sistema, as opções e o fim do último log. Diga em que ponto do jogo aconteceu; um save do memory
-card perto do lugar ajuda. Nunca anexe arquivos do jogo.
+No launcher: **Suporte → Relatar um problema**. O botão abre no navegador uma
+[issue](https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp/issues) nova, já
+preenchida com o sistema, a placa de vídeo e as opções, e grava um arquivo `relato-….zip` com o
+relatório e o log inteiro do jogo (sem o nome da sua pasta pessoal), abrindo a pasta dele.
+
+1. Descreva o que aconteceu e em que ponto do jogo.
+2. Arraste o `.zip` para dentro da caixa de texto da issue: é o log que permite achar a causa.
+3. Confira e envie com a sua conta do GitHub. O launcher não envia nada sozinho.
+
+Um save do memory card perto do lugar ajuda. Nunca anexe arquivos do jogo.
 
 ## Para desenvolvedores
 

@@ -63,9 +63,12 @@ atualiza pelo botao "Atualizar agora" (tela Jogar); o .tar.gz abre a pagina.
 Updates: the launcher tells you when a new version is out. The AppImage
 updates itself with "Update now" (Play screen); the .tar.gz opens the page.
 
-Se algo der errado: no launcher, Suporte > Gerar relatorio, e envie o arquivo.
-If something goes wrong: in the launcher, Support > Create report, and send
-the file.
+Se algo der errado: no launcher, Suporte > Relatar um problema. Ele abre um
+relato no GitHub ja preenchido e grava um .zip com o log: arraste o .zip para
+dentro do relato antes de enviar.
+If something goes wrong: in the launcher, Support > Report a problem. It opens
+a GitHub issue already filled in and writes a .zip with the log: drag the .zip
+into the issue before sending.
 
 
 Projeto de fas, sem vinculo com Bandai Namco, Toei Animation ou Sony.

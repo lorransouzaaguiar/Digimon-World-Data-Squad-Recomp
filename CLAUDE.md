@@ -38,7 +38,8 @@ pacotes de release e atualização automática no mesmo modelo do port de Digimo
 - **Repositório e v1.0.0 (2026-12-12):** `lorransouzaaguiar/Digimon-World-Data-Squad-Recomp`
   (privado por enquanto). READMEs (en/pt-BR, imagens em `docs/`), `scripts/package_release.sh`
   (AppImage + tar.gz) e notas `docs/releases/v1.0.0.md` prontos; o release v1.0.0 só sai quando o
-  usuário tornar o repositório público e pedir. Pacote de Linux conferido fora do projeto
+  usuário tornar o repositório público e pedir. Pacotes da v1.0.0 gerados em `dist/` no CachyOS
+  (2026-12-12, script ajustado para o Arch), não publicados. Pacote de Linux conferido fora do projeto
   (selftest; jogo do pacote = referência); pacotes de Linux nunca jogados com janela.
 - **CachyOS (2026-12-12):** ambiente montado no Linux real (RTX 5070, NVIDIA 620, KDE/Wayland): ISO em
   `game_data/dwds.iso`, cartão do usuário em `save_data/dwds.ps2`, estados em `analysis/`. Boot sem janela ok;

@@ -68,6 +68,7 @@
 - [ ] Launcher no Windows real (no Wine não abre: o Qt 6.12 usa a `icuuc.dll` do Windows 10 1903+, que o Wine não tem)
 - [ ] Janela do jogo com as opções novas (teclas trocadas, atalhos de fechar, monitor, vsync, tamanho da janela) — só com janela, não verificado
 - [x] `scripts/package_release.sh` (2026-12-12): AppImage + tar.gz; jogo pelo zig (glibc 2.35, libc++ estática), SDL2 da `pysdl2-dll`, launcher com Python portátil + PySide6 (sem PyInstaller), xcb-util do Ubuntu 22.04; glibc mínima do pacote 2.35. Conferido fora do projeto: `--selftest` do AppImage (com pasta de dados temporária) e 12 quadros do boot do jogo do pacote = referência
+- [x] Pacotes da v1.0.0 gerados no CachyOS (2026-12-12; `package_release.sh` ajustado para o Arch: `SDL_config.h` do sistema e `.deb` abertos pelo `bsdtar` sem `dpkg-deb`). Conferidos fora do projeto: checksums; `--selftest` do AppImage e do `.tar.gz`; jogo do pacote de Linux e `.exe` do `.zip` no Wine com os 12 quadros do boot em 4:3 iguais à referência. Launcher de Windows no Wine não abre (Qt/ICU), não conferido; nenhum pacote jogado com janela. **Não publicados**
 - [x] F5 na janela grava estado de depuração (para reproduzir um ponto sem janela); usado pelo usuário no CachyOS (2026-12-12)
 - [x] READMEs (en/pt-BR) com capturas em `docs/`, notas `docs/releases/v1.0.0.md` (release ainda não publicado: repositório privado)
 - Ícone próprio (`packaging/dwds-recomp.png`, `scripts/make_icon.py`); `LICENSE` MIT criado
