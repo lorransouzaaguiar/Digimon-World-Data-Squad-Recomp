@@ -1,0 +1,46 @@
+# ── Conteudo do jogo (protegido por direito autoral: NUNCA versionar) ────────
+# Imagem do disco e arquivos extraidos (SLUS_xxx.xx, IRX, dados):
+/game_data/
+*.iso
+*.bin
+*.cue
+*.chd
+*.7z
+# Tudo que o ps2recomp gera a partir do jogo (C++ traduzido, VU1, capturas):
+/games/
+/src/recompiled/
+/analysis/
+# Memory cards e saves:
+/save_data/
+*.ps2
+# Capturas de tela de referencia; cada um gera as suas (scripts/golden.py --update):
+/tests/golden/*.bmp
+/tests/golden/*.png
+
+# ── Gerado localmente ───────────────────────────────────────────────────────
+/build/
+/build-*/
+/.venv/
+# Clones dos ports de referencia (ver docs/REFERENCIAS.md):
+/refs/
+*.log
+__pycache__/
+*.pyc
+
+# ── Editor / sistema ────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+.DS_Store
+.claude/settings.local.json
+
+# Pacotes de release (contem o binario com codigo derivado do jogo):
+/dist/
+
+# Gravados pelo launcher:
+/config/launcher.json
+/logs/
+/backups/
+
+# Ferramentas baixadas para empacotar (appimagetool, Python portatil, wgpu-native):
+/tools/

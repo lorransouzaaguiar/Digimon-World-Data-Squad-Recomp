@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Digimon World Data Squad - Recomp
+Comment=Native port of Digimon World Data Squad (PS2); bring your own game disc
+Comment[pt_BR]=Port nativo de Digimon World Data Squad (PS2); use o seu próprio disco
+Exec=AppRun
+Icon=dwds-recomp
+Categories=Game;
+Terminal=false

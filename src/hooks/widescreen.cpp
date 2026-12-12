@@ -1,0 +1,256 @@
+// Widescreen do Digimon World Data Squad (hook próprio; PORT_NOTES §4b).
+//
+// O jogo só sabe desenhar 4:3 e ignora a configuração 16:9 do PS2. Com PS2_ASPECT=W:H (o launcher
+// passa a proporção escolhida) a imagem do PS2 é esticada na janela até W:H (runtime) e aqui a
+// cena 3D é desenhada mais larga na mesma proporção, para nada sair achatado:
+//
+//   - 0x1C9420 é a sceVu0ViewScreenMatrix(m, scrz, ax, ay, cx, cy, zmin, zmax, nearz, farz) da
+//     biblioteca da Sony; ax (escala horizontal da projeção) chega em $f13. Dividido por
+//     (W/H) / (4/3), cada ponto fica mais perto do centro e cabe mais cenário nos lados.
+//   - Salas da DATS (área 1 em 0x36C120): o cenário só tem paredes para o 4:3; ali a câmera da sala
+//     dá zoom (corta em cima e embaixo) em vez de alargar.
+//   - 0x368C9C guarda -426,67 (= -320 * 4/3): a meia-largura do plano lateral do frustum que o
+//     jogo usa para descartar objetos fora da tela (0x1E26A4 / 0x1E2760). Sem alargar, as
+//     bordas novas ficariam vazias.
+//
+//   - A interface 2D (caixas de diálogo, retratos, menus) é desenhada pelo VU1 numa camada plana
+//     (w = 1/Q perto de 32000) que passa pela mesma matriz de projeção: com o ax estreitado ela já
+//     sai em 4:3 no meio da tela. Os textos não: são sprites em coordenadas de tela (Q = 1, Z no
+//     máximo) cuja origem de linha o jogo já calcula pela projeção (fica no lugar certo), mas o
+//     avanço de cada letra é somado em pixels de 4:3. O filtro de primitiva do GS espreme cada
+//     linha em torno do próprio começo: as letras voltam à largura de 4:3 dentro da caixa.
+//   - Os vídeos (.PSS) são faixas de sprites de 16 linhas pelo caminho 2 com Z = FFFF00: também
+//     voltam a 4:3 no meio da tela, como no DW4.
+//   - Menus de tela cheia: o fundo e as barras do rodapé vão de ponta a ponta (escolha do usuário,
+//     2026-12-11); painéis, ícones e textos ficam na coluna 4:3 do meio.
+//     Fades e efeitos de tela cheia vêm pelos caminhos 2 e 3 com Z = 0 e ficam de ponta a ponta.
+//     Medido nas capturas do GS (PS2_CAPTURE) de um diálogo e da ilha: PORT_NOTES §4b.
+//
+// Com 4:3 (padrão) nada muda: o jogo fica idêntico ao original. DWDS_WS_3D=0 desliga a cena larga
+// e DWDS_WS_2D=0 desliga o 4:3 da interface (para comparar).
+#include "ps2/generated.hpp"
+#include "ps2/gs_filter.hpp"
+#include "ps2/memory.hpp"
+#include "ps2/system.hpp"
+#include "ps2/video.hpp"
+
+#include <algorithm>
+#include <bit>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <unordered_map>
+
+namespace {
+
+constexpr std::uint32_t kViewScreenMatrix = 0x001C9420;
+constexpr std::uint32_t kFrustumHalfWidth = 0x00368C9C;
+constexpr float kFrustumHalfWidth43 = -1280.0f / 3.0f;     // o valor do disco: -426,67
+
+float wide_factor() {
+    static const float factor = [] {
+        const float f = ps2::display_aspect() / (4.0f / 3.0f);
+        if (f <= 1.001f) return 1.0f;
+        std::fprintf(stderr, "[dwds] widescreen: proporção %.3f, cena %.3fx mais larga\n", ps2::display_aspect(), f);
+        return f;
+    }();
+    return factor;
+}
+
+bool flag(const char *name);
+
+// Área atual: 0 Walter Island, 1 DATS Headquarters, 2 Sneyato Forest (achado comparando a RAM em
+// três áreas, na conversa da DATS e numa batalha na ilha; o nome "DATS Headquarters" fica ao lado).
+constexpr std::uint32_t kCurrentArea = 0x0036C120;
+constexpr std::uint32_t kAreaDats = 1;
+
+// A câmera padrão do jogo (scrz 512, ax 1, ay 0,47) é a da camada 2D: diálogos, menus, retratos.
+bool is_2d_camera(const ps2::Cpu &c) {
+    return std::bit_cast<float>(c.f[12]) == 512.0f && std::bit_cast<float>(c.f[13]) == 1.0f &&
+           std::fabs(std::bit_cast<float>(c.f[14]) - 0.47f) < 1e-4f;
+}
+
+// Câmera da sala na DATS: 0x5E2950 (achada dando zoom numa câmera por vez no "DATS Menu" e na
+// conversa com o Sampson). A 0x5E3550 desenha o painel do "DATS Menu" e não pode levar zoom.
+constexpr std::uint32_t kDatsRoomCamera = 0x005E2950;
+bool is_scene_camera(const ps2::Cpu &c) { return c.r[4].w[0] == kDatsRoomCamera; }
+
+void on_view_screen_matrix(ps2::Cpu &c, std::uint32_t) {
+    static const bool on = flag("DWDS_WS_3D");
+    const float f = wide_factor();
+    if (f == 1.0f || !on) return;
+    // Salas da DATS: o cenário só tem paredes para o enquadramento 4:3 e, alargado, a câmera via
+    // além delas (preto dos lados). Ali as câmeras de cenário dão zoom (ay x f: corta em cima e
+    // embaixo, mesmo campo de visão horizontal do 4:3) em vez de alargar -- escolha do usuário,
+    // 2026-12-12. Câmeras da interface (2D e 3D) são sempre estreitadas, para diálogos e menus
+    // saírem certos.
+    const bool zoom = is_scene_camera(c) && ps2::ld32(kCurrentArea) == kAreaDats;
+    // Diagnóstico para quando uma sala aparecer em 4:3 (preto dos lados): registra, a cada mudança,
+    // a área (0x36C120), a câmera e outras variáveis candidatas a "sala atual" achadas na análise.
+    if (!is_2d_camera(c)) {
+        static std::uint32_t last_area = ~0u, seen[32] = {}, seen_count = 0;
+        const std::uint32_t area = ps2::ld32(kCurrentArea), camera = c.r[4].w[0];
+        bool new_camera = true;
+        for (std::uint32_t i = 0; i < seen_count; ++i)
+            if (seen[i] == camera) new_camera = false;
+        if (new_camera && seen_count < 32) seen[seen_count++] = camera;
+        if (area != last_area || new_camera) {
+            std::fprintf(stderr, "[dwds] área %u câmera %08X zoom %d | 302040=%u 33CE50=%u 301E7C=%u 3C3B1C=%u\n", area, camera, zoom ? 1 : 0,
+                         ps2::ld32(0x00302040), ps2::ld32(0x0033CE50), ps2::ld32(0x00301E7C), ps2::ld32(0x003C3B1C));
+            last_area = area;
+        }
+    }
+    if (zoom) c.f[14] = std::bit_cast<std::uint32_t>(std::bit_cast<float>(c.f[14]) * f);
+    else c.f[13] = std::bit_cast<std::uint32_t>(std::bit_cast<float>(c.f[13]) / f);
+    // Frustum: largo onde o cenário alarga; o do disco no zoom (mesma largura do 4:3). Só troca a
+    // constante se ela é a do disco ou a nossa: nunca sobre outra coisa.
+    const std::uint32_t was = ps2::ld32(kFrustumHalfWidth);
+    const std::uint32_t disc = std::bit_cast<std::uint32_t>(kFrustumHalfWidth43), wide = std::bit_cast<std::uint32_t>(kFrustumHalfWidth43 * f);
+    if (is_scene_camera(c) && (was == disc || was == wide)) ps2::st32(kFrustumHalfWidth, zoom ? disc : wide);
+}
+
+bool flag(const char *name) {
+    const char *v = std::getenv(name);
+    return !(v && std::atoi(v) == 0);
+}
+
+// Meio da imagem visível: FBW x 64 / 2 (256 aqui). O scissor do jogo vai até 639, não serve.
+float frame_centre(const ps2::GsPrimInfo &p) {
+    const std::uint32_t fbw = (p.frame >> 16) & 0x3Fu;
+    return fbw ? static_cast<float>(fbw * 32u) : 256.0f;
+}
+
+// Vídeo: faixas de sprite de 16 linhas pelo caminho 2 com Z = FFFF00 -> 4:3 no meio.
+bool squeeze_movie(ps2::GsPrimInfo &p, float f) {
+    if (p.path != 2 || (p.prim & 7u) != 6u || p.z[0] != 0xFFFF00u || p.z[1] != 0xFFFF00u) return false;
+    const float c = frame_centre(p);
+    for (int i = 0; i < p.count; ++i) p.x[i] = c + (p.x[i] - c) / f;
+    return true;
+}
+
+// Texto dos diálogos em coordenadas de tela (sprites do VU1, Q = 1, Z = FFFFFD). A origem de cada linha o jogo
+// já calcula pela projeção; o avanço das letras é de 4:3. Cada linha é estreitada em torno do
+// próprio começo: letras seguidas na mesma altura, cada uma à direita da anterior (a sombra de
+// cada letra vem 2 px deslocada, daí a folga).
+bool squeeze_text(ps2::GsPrimInfo &p, float f) {
+    // Só os sprites de texto (diálogos: Q = 1, Z no máximo). As letras dos menus e dos painéis de
+    // comando da batalha (faixas de 2 triângulos, Z da camada 2D) o jogo já projeta: em 16:9 elas
+    // saem 0,75x mais estreitas sozinhas (medido com PS2_CAPTURE: 12,4 -> 9,3 px no menu do
+    // triângulo, 7,9 -> 5,9 px na batalha); espremer de novo embolava as letras.
+    if (p.path != 1 || !(p.prim & 0x100u) || (p.prim & 7u) != 6u) return false;
+    for (int i = 0; i < p.count; ++i)
+        if (p.q[i] != 1.0f || p.z[i] < 0xFFFF00u) return false;
+    static float line_y = -1e9f, line_x = -1e9f, last_x = -1e9f;
+    float x = p.x[0], y = p.y[0];
+    for (int i = 1; i < p.count; ++i) {
+        x = std::min(x, p.x[i]);
+        y = std::min(y, p.y[i]);
+    }
+    if (std::fabs(y - line_y) > 3.0f || x < last_x - 4.0f || x > last_x + 64.0f) {
+        line_y = y;
+        line_x = x;
+    }
+    last_x = x;
+    for (int i = 0; i < p.count; ++i) p.x[i] = line_x + (p.x[i] - line_x) / f;
+    return true;
+}
+
+// Textura de "fundo de tela cheia": algum pacote do VU1 (um XGKICK) com ela cobriu há pouco a
+// coluna 4:3 inteira. O efeito do aviso de batalha ("Battle Drive") é uma grade de hexágonos feita
+// sob medida para a tela 4:3 e desenhada em vários pacotes, cada um com um pedaço: marcar a textura
+// faz a grade inteira esticar junto, sem desalinhar. Só contam pacotes de uma textura só (os
+// pedaços da grade); uma textura marcada vale por 30 quadros sem reaparecer.
+bool fullscreen_texture(const ps2::GsPrimInfo &p, float c, float edge) {
+    static std::unordered_map<std::uint64_t, std::uint64_t> marked;
+    const std::uint64_t key = p.tex0 & ((1ull << 34) - 1);     // TBP, TBW, PSM, TW, TH
+    const std::uint64_t now = ps2::frame_count();
+    // só pacotes de uma textura: diálogos e HUD vêm num pacote só com várias (caixa, retrato, fundo)
+    if (p.group_x0 <= p.group_x1 && p.group_textures <= 1 && p.group_x0 <= edge + 2.0f && p.group_x1 >= 2.0f * c - edge - 2.0f)
+        marked[key] = now;
+    const auto it = marked.find(key);
+    return it != marked.end() && now - it->second <= 30;
+}
+
+// Camada 2D projetada (Q constante com w perto de 32000): já sai 4:3 no meio pela projeção.
+//   - Texturas de fundo de tela cheia (acima): a peça é esticada por inteiro até a largura da tela.
+//   - Fundos e barras baixas e compridas que encostam na borda da coluna 4:3: só os vértices da
+//     borda vão até a borda da tela.
+// O mundo 3D não aparece mais dos lados dos menus; painéis, ícones, logos e retratos ficam em 4:3.
+bool stretch_backdrop(ps2::GsPrimInfo &p, float f) {
+    if (p.path != 1) return false;
+    const float q = p.q[0];
+    if (!(q > 1.0f / 33000.0f && q < 1.0f / 30000.0f)) return false;
+    float x0 = p.x[0], x1 = p.x[0], y0 = p.y[0], y1 = p.y[0];
+    for (int i = 1; i < p.count; ++i) {
+        if (p.q[i] != q) return false;
+        x0 = std::min(x0, p.x[i]);
+        x1 = std::max(x1, p.x[i]);
+        y0 = std::min(y0, p.y[i]);
+        y1 = std::max(y1, p.y[i]);
+    }
+    const float c = frame_centre(p), edge = c - c / f;     // borda esquerda da coluna 4:3
+    if ((p.prim & 0x10u) && fullscreen_texture(p, c, edge)) {
+        for (int i = 0; i < p.count; ++i) p.x[i] = c + (p.x[i] - c) * f;
+        return true;
+    }
+    const float left = edge + 1.5f, right = 2.0f * c - edge - 1.5f;
+    if (x0 > left && x1 < right) return false;
+    // barra: baixa e comprida (as do rodapé têm 154 px de 512); rótulos pequenos que começam um
+    // pouco fora da tela no original, como o "LOAD" do menu do triângulo (65 x 20 px em x = -9),
+    // ficam como estão
+    const float column = 2.0f * c / f;
+    const bool backdrop = (x1 - x0) >= 0.9f * column, bar = (y1 - y0) <= 64.0f && (x1 - x0) >= 0.25f * column;
+    if (!backdrop && !bar) return false;
+    for (int i = 0; i < p.count; ++i) {
+        if (p.x[i] <= left) p.x[i] -= edge;
+        else if (p.x[i] >= right) p.x[i] += edge;
+    }
+    return true;
+}
+
+// Caixa de diálogo de ponta a ponta (como no DW4). O diálogo ocupa a faixa de baixo da tela
+// (y 286..446 de 448) e cada peça vem num pacote próprio. O corpo da caixa -- peça da camada 2D
+// nessa faixa cobrindo >= 80% da coluna -- marca que há diálogo naquele quadro; só então, na faixa:
+//   - peças largas (>= 50% da coluna) e peças baixas (<= 40 px: as três partes da linha do nome, o
+//     logo "MESSAGE", o botão X): vértices à esquerda do meio vão até a borda esquerda, os da direita
+//     até a direita -- a caixa alarga sem deformar os cantos e os enfeites acompanham as bordas;
+//   - peças altas e estreitas: as pontas da caixa (inteiras nos 15% da ponta da coluna) acompanham
+//     as bordas; o retrato fica na coluna 4:3, junto com o nome e o texto.
+// Sem o corpo da caixa nada disto vale (a tela de carregar tem slots largos na mesma faixa).
+bool widen_dialog(ps2::GsPrimInfo &p, float f) {
+    if (p.path != 1) return false;
+    const float q = p.q[0];
+    if (!(q > 1.0f / 33000.0f && q < 1.0f / 30000.0f)) return false;
+    float x0 = p.x[0], x1 = p.x[0], y0 = p.y[0], y1 = p.y[0];
+    for (int i = 1; i < p.count; ++i) {
+        if (p.q[i] != q) return false;
+        x0 = std::min(x0, p.x[i]);
+        x1 = std::max(x1, p.x[i]);
+        y0 = std::min(y0, p.y[i]);
+        y1 = std::max(y1, p.y[i]);
+    }
+    const float c = frame_centre(p), column = 2.0f * c / f, edge = c - c / f;
+    const float height = 2.0f * c * 448.0f / 512.0f;              // 448 linhas para 512 de largura
+    if (y0 < 0.6f * height || y1 > 1.02f * height) return false;
+    static std::uint64_t dialog_frame = ~0ull;
+    const std::uint64_t now = ps2::frame_count();
+    if (x1 - x0 >= 0.8f * column) dialog_frame = now;
+    if (dialog_frame == ~0ull || now - dialog_frame > 1) return false;
+    // peça alta e estreita: ponta da caixa se cabe inteira nos 15% da ponta da coluna (vai junto
+    // com a borda), senão é o retrato (fica)
+    const bool end_piece = x1 <= edge + 0.15f * column || x0 >= 2.0f * c - edge - 0.15f * column;
+    if (x1 - x0 < 0.5f * column && y1 - y0 > 40.0f && !end_piece) return false;
+    for (int i = 0; i < p.count; ++i) p.x[i] += p.x[i] < c ? -edge : edge;
+    return true;
+}
+
+bool filter_2d(ps2::GsPrimInfo &p) {
+    static const bool on = flag("DWDS_WS_2D");
+    const float f = wide_factor();
+    if (f == 1.0f || !on) return false;
+    return squeeze_movie(p, f) || squeeze_text(p, f) || stretch_backdrop(p, f) || widen_dialog(p, f);
+}
+
+const bool g_registered = (ps2::set_probe(kViewScreenMatrix, on_view_screen_matrix), ps2::set_gs_prim_filter(filter_2d), true);
+
+}

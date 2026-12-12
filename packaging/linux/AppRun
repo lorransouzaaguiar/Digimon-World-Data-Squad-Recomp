@@ -1,0 +1,6 @@
+#!/bin/sh
+# Entrada do AppImage e do .tar.gz: abre o launcher (Python e Qt do próprio pacote), que inicia o jogo.
+HERE="$(dirname "$(readlink -f "$0")")"
+export DWDS_APP_DIR="$HERE/game" DWDS_PACKAGED=1
+# -E -s: ignora PYTHONPATH/PYTHONHOME e o site-packages do usuário (o pacote usa só o seu).
+exec "$HERE/python/bin/python3" -E -s "$HERE/launcher/dwds_launcher.py" "$@"
