@@ -42,6 +42,10 @@ pacotes de release e atualização automática no mesmo modelo do port de Digimo
   (AppImage + tar.gz) e notas `docs/releases/v1.0.0.md` prontos; o release v1.0.0 só sai quando o
   usuário tornar o repositório público e pedir. Pacote de Linux conferido fora do projeto
   (selftest; jogo do pacote = referência); Linux nunca jogado com janela.
+- **PRÓXIMA SESSÃO (CachyOS, dual boot do usuário):** siga `docs/SESSAO-CACHYOS.md` — montar o
+  ambiente com a ISO e o `.zip` de estados que o usuário traz do Windows, primeiro teste com janela
+  no Linux e a correção da DATS em 4:3 depois do Creepymon (diagnóstico `[dwds] área` no log; F5 na
+  janela grava estado em `save_data/states/`).
 
 ## Método e base técnica
 

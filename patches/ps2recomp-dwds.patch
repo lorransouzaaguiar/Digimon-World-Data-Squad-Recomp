@@ -59,12 +59,13 @@ index dabf439..61a1f21 100644
      endif()
  
 diff --git a/host/window.cpp b/host/window.cpp
-index 4151e26..56d7ece 100644
+index 4151e26..94e88a5 100644
 --- a/host/window.cpp
 +++ b/host/window.cpp
-@@ -1,11 +1,20 @@
+@@ -1,11 +1,21 @@
  #include "window.hpp"
  
++#include "ps2/state_request.hpp"
  #include "ps2/system.hpp"
 +#include "ps2/video.hpp"
  
@@ -83,15 +84,16 @@ index 4151e26..56d7ece 100644
  #ifdef __APPLE__
  #include <SDL_metal.h>
  #include <mach/mach.h>
-@@ -17,6 +26,7 @@
+@@ -17,6 +27,8 @@
  #include <cstdio>
  #include <cstdlib>
  #include <cstring>
++#include <ctime>
 +#include <string>
  #include <thread>
  #include <vector>
  
-@@ -29,19 +39,6 @@ enum Button : std::uint16_t {
+@@ -29,19 +41,6 @@ enum Button : std::uint16_t {
      kTriangle = 1u << 12, kCircle = 1u << 13, kCross = 1u << 14, kSquare = 1u << 15,
  };
  
@@ -111,7 +113,7 @@ index 4151e26..56d7ece 100644
  struct PadBinding {
      SDL_GameControllerButton button;
      std::uint16_t mask;
-@@ -57,12 +54,179 @@ constexpr PadBinding kPadButtons[] = {
+@@ -57,12 +56,179 @@ constexpr PadBinding kPadButtons[] = {
      {SDL_CONTROLLER_BUTTON_DPAD_LEFT, kLeft},   {SDL_CONTROLLER_BUTTON_DPAD_RIGHT, kRight},
  };
  
@@ -293,7 +295,7 @@ index 4151e26..56d7ece 100644
  std::uint32_t g_tex_w = 0, g_tex_h = 0;
  std::uint64_t g_last = 0;
  std::vector<std::uint32_t> g_pixels;
-@@ -108,6 +272,13 @@ bool attach_gpu() {
+@@ -108,6 +274,13 @@ bool attach_gpu() {
          target.window = static_cast<std::uint64_t>(info.info.x11.window);
          break;
  #endif
@@ -307,7 +309,7 @@ index 4151e26..56d7ece 100644
  #if defined(SDL_VIDEO_DRIVER_WAYLAND)
      case SDL_SYSWM_WAYLAND:
          target.kind = ps2::WindowTarget::Wayland;
-@@ -164,18 +335,18 @@ void poll_port(int port) {
+@@ -164,18 +337,18 @@ void poll_port(int port) {
      std::uint16_t pressed = 0;
      std::uint8_t l2 = 0xFF, r2 = 0xFF;
      std::uint8_t lx = 0x80, ly = 0x80, rx = 0x80, ry = 0x80;
@@ -337,7 +339,28 @@ index 4151e26..56d7ece 100644
      }
      if (pad) {
          for (const PadBinding &b : kPadButtons)
-@@ -236,13 +407,14 @@ void poll() {
+@@ -212,6 +385,20 @@ void poll() {
+     SDL_Event e;
+     while (SDL_PollEvent(&e)) {
+         if (e.type == SDL_QUIT) ps2::halt("window closed");
++        if (e.type == SDL_KEYDOWN && e.key.keysym.scancode == SDL_SCANCODE_F5 && !e.key.repeat) {
++            // Estado de depuração: PS2_STATE_DIR (padrão: pasta atual)/state-<data>-<hora>.state, para
++            // reproduzir um ponto do jogo sem janela (--load-state). Não mexe no memory card.
++            const char *dir = std::getenv("PS2_STATE_DIR");
++            char name[64];
++            const std::time_t t = std::time(nullptr);
++            std::strftime(name, sizeof name, "state-%Y%m%d-%H%M%S.state", std::localtime(&t));
++            static std::string path;
++            path = std::string(dir && *dir ? dir : ".") + "/" + name;
++            const bool queued = ps2::request_state_operation(false, path.c_str(), [](bool, bool ok) {
++                std::fprintf(stderr, "[state] F5: %s %s\n", ok ? "gravado" : "FALHOU", path.c_str());
++            });
++            if (!queued) std::fprintf(stderr, "[state] F5: outro estado ainda está sendo gravado\n");
++        }
+         if (e.type == SDL_KEYDOWN && e.key.keysym.scancode == SDL_SCANCODE_F11 && !e.key.repeat) {
+             const bool full = SDL_GetWindowFlags(g_window) & SDL_WINDOW_FULLSCREEN;
+             SDL_SetWindowFullscreen(g_window, full ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+@@ -236,13 +423,14 @@ void poll() {
      }
      poll_port(0);
      poll_port(1);
@@ -353,7 +376,7 @@ index 4151e26..56d7ece 100644
          g_tex_w = w;
          g_tex_h = h;
      }
-@@ -292,9 +464,16 @@ void pace() {
+@@ -292,9 +480,16 @@ void pace() {
  }
  
  double process_cpu_seconds() {
@@ -370,7 +393,7 @@ index 4151e26..56d7ece 100644
  }
  
  double resident_mb() {
-@@ -304,12 +483,18 @@ double resident_mb() {
+@@ -304,12 +499,18 @@ double resident_mb() {
      if (task_info(mach_task_self(), MACH_TASK_BASIC_INFO, reinterpret_cast<task_info_t>(&task), &count) != KERN_SUCCESS) return 0.0;
      return static_cast<double>(task.resident_size) / (1024.0 * 1024.0);
  #endif
@@ -389,7 +412,7 @@ index 4151e26..56d7ece 100644
  }
  
  void show_speed() {
-@@ -334,14 +519,20 @@ void show_speed() {
+@@ -334,14 +535,20 @@ void show_speed() {
      const std::uint64_t interpreted = ps2::vu1_interpreted_calls();
      char title[256];
      const double queued = g_audio ? SDL_GetQueuedAudioSize(g_audio) / static_cast<double>(kAudioBytesPerMs) : 0.0;
@@ -413,7 +436,7 @@ index 4151e26..56d7ece 100644
      start = now;
      frames = 0;
      emu_start = emu;
-@@ -377,7 +568,24 @@ bool open_window(bool fullscreen) {
+@@ -377,7 +584,24 @@ bool open_window(bool fullscreen) {
      const Uint32 metal = 0u;
  #endif
      const Uint32 flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI | metal | (fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0u);

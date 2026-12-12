@@ -7,7 +7,8 @@
 #   ./run.sh --fullscreen                     # argumentos extras vão para o runner
 #
 # Memory card: o mesmo do launcher de Windows (%APPDATA%\dwds-recomp\save_data\dwds.ps2) quando
-# o script roda no WSL e esse arquivo existe; senão save_data/dwds.ps2 do projeto. Não abra o .exe
+# o script roda no WSL e esse arquivo existe; senão save_data/dwds.ps2 do projeto (no CachyOS,
+# copie para lá o cartão do Windows; DWDS_MEMCARD=<arquivo> usa outro). Não abra o .exe
 # e este ao mesmo tempo com o mesmo cartão.
 #
 # No WSL2 (WSLg) o Vulkan só tem o llvmpipe (software); a placa de vídeo real aparece pelo OpenGL
@@ -15,6 +16,8 @@
 # thread só (o contexto EGL não pode trocar de thread).
 # Teclado: setas, Z = X, X = bolinha, A = quadrado, S = triângulo, Enter = Start, Backspace = Select,
 # Q/W = L1/R1, 1/2 = L2/R2, I/J/K/L = analógico. Ctrl+Q fecha; F11 alterna a tela cheia.
+# F5 grava um estado de depuração em save_data/states/ (para reproduzir o ponto sem janela com
+# build/dwds_recomp ... --load-state <arquivo>); o memory card não é tocado.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
@@ -44,6 +47,8 @@ case "$res" in 480) scale=1 ;; 720) scale=2 ;; 1080) scale=3 ;; 1440) scale=4 ;;
 h=$(( res < 1080 ? res * 2 : res ))
 w=$(python3 -c "a,b='$aspect'.split(':');print(round($h*int(a)/int(b)))")
 
+mkdir -p "$ROOT/save_data/states"
+export PS2_STATE_DIR="${PS2_STATE_DIR:-$ROOT/save_data/states}"
 export PS2_ASPECT="$aspect" PS2_SCALE="$scale" PS2_WINDOW_SIZE="${w}x${h}"
 export PS2_WINDOW_TITLE="Digimon World Data Squad - Recomp (dev)" PS2_TITLE_STATS="${PS2_TITLE_STATS:-1}"
 export PS2_QUIT_KEYS="${PS2_QUIT_KEYS:-ctrl+q}" PS2_QUIT_PAD="${PS2_QUIT_PAD:-select+start}"

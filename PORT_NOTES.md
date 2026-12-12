@@ -46,6 +46,13 @@ Base: `36006f7`. Patch: `patches/ps2recomp-dwds.patch` (2026-12-11, suporte a Wi
 
 Por que llvm-mingw e não o gcc do MinGW: o C++ gerado usa `[[clang::musttail]]` (≈2400 vezes), `__builtin_convertvector` e `__builtin_elementwise_*`. Clang do sistema com o libstdc++ do gcc-mingw deu conflito de seções no link; o llvm-mingw (clang + libc++) funcionou de primeira, `musttail` e `setjmp/longjmp` incluídos.
 
+## 4-F5. Estado de depuração pela janela (2026-12-12)
+
+- `host/window.cpp` (patch): **F5** chama `ps2::request_state_operation` (a mesma fila do
+  salvamento rápido da versão web) e grava `$PS2_STATE_DIR/state-<data>-<hora>.state` (o `run.sh`
+  aponta para `save_data/states/`); o log recebe `[state] F5: gravado <arquivo>`. Compila no Linux e
+  no Windows; **não testado com janela**.
+
 ## 4a. Pacote de Linux (2026-12-12)
 
 - A máquina de build (Ubuntu 26.04) tem glibc 2.43: o `dwds_recomp` dela pedia `GLIBC_2.43` (sinhf, acosf, atan2f…) e `2.39` (pidfd). O pacote usa o **zig 0.17.1** como compilador (`cmake/toolchain-zig-linux.cmake`, alvo `x86_64-linux-gnu.2.35`): clang com `musttail` e libc++ estática; o `libwgpu_native.a` de Linux liga sem problema. Resultado: `GLIBC_2.35` no máximo; quadros do boot idênticos ao build de clang do sistema.
