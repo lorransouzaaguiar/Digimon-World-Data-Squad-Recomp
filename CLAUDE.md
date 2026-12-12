@@ -19,12 +19,10 @@ pacotes de release e atualização automática no mesmo modelo do port de Digimo
 
 - **2026-12-11:** M1–M3 concluídos (SLUS-21598, toolkit `36006f7` + patch de Windows). Sem janela,
   o jogo chega à introdução do New Game no Linux e, pelo `.exe` (llvm-mingw), no Wine, com frames
-  idênticos. **O usuário testa primeiro no Windows** (`Desktop\DWDS-Recomp-teste\jogar.bat`);
-  o usuário jogou ~9,5 min no Windows 11 (RTX 5070): imagem ok, 60 fps estáveis, áudio e controle ok.
+  idênticos. O usuário jogou ~9,5 min no Windows 11 (RTX 5070): imagem ok, 60 fps estáveis, áudio e controle ok.
 - **Launcher (M7, 2026-12-11):** `launcher/` no desenho do DW4 (ISO conferida, memory card `.ps2`
   do PCSX2, teclas/atalhos/monitor/vsync/resolução 1–3× por variáveis `PS2_*` do patch, atualização
-  pelos releases). Testes no Linux passam; pacote de teste `v0.1.0-teste` no Desktop do usuário,
-  launcher no Windows real **não verificado** (no Wine o Qt 6.12 não abre: falta `icuuc.dll`).
+  pelos releases). Testes no Linux passam; launcher no Windows real **não verificado** (no Wine o Qt 6.12 não abre: falta `icuuc.dll`).
   Aba Gráficos refeita no modelo do DW4 (API Vulkan/OpenGL, 480p–4K = `PS2_SCALE` 1–5, desempenho) e
   visual com as cores da interface do jogo.
 - **Widescreen (2026-12-11):** 4:3/16:9/21:9 (só estas têm suporte, decisão do usuário em 2026-12-12;
@@ -32,8 +30,7 @@ pacotes de release e atualização automática no mesmo modelo do port de Digimo
   (hook por `config/probes.txt` → `ps2::set_probe` na `sceVu0ViewScreenMatrix` 0x1C9420, frustum
   0x368C9C, filtro de primitiva do GS para texto e vídeo). 4:3 idêntico ao original; verificado sem
   janela em ilha, diálogo, logos, vídeo e título. Menus de tela cheia (carregar, △, "Battle Drive"):
-  fundo de ponta a ponta e painéis em 4:3 (escolha do usuário), na `v0.1.3-teste` no Desktop.
-  Pacote `v0.1.4-teste` no Desktop (2026-12-12) com: "LOAD" e letras da batalha
+  fundo de ponta a ponta e painéis em 4:3 (escolha do usuário). Depois (2026-12-12): "LOAD" e letras da batalha
   corrigidos, caixa de diálogo de ponta a ponta, zoom nas salas da DATS (área em 0x36C120, câmera
   0x5E2950). Detalhes e endereços: PORT_NOTES §4b. Estados úteis (locais):
   `analysis/ws2/island.state` (ilha, frame 4800), `analysis/battle/world.state` (save do usuário no
