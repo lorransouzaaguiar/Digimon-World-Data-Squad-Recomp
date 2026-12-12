@@ -40,7 +40,7 @@ fidelity to the PS2.
 | Launcher in the game's style, English and Portuguese (Brazil) | ✅ |
 | Updates from the launcher (AppImage and Windows `.zip`) | ✅ tested against a local server standing in for GitHub |
 | Windows 10/11 (`.zip`) | ✅ where the author plays |
-| Linux (AppImage and `.tar.gz`) | ✅ played on CachyOS from a source build (see below); the packages are checked without a window |
+| Linux (AppImage and `.tar.gz`) | ✅ played on CachyOS, from the AppImage and from a source build |
 | The rest of the game, the ending | ⬜ not played yet |
 | macOS | ⬜ planned |
 
@@ -58,9 +58,9 @@ Full details: [STATUS.md](STATUS.md) (Portuguese).
   Windows build was run under Wine (boot, island, battle, a DATS conversation) it drew the same
   frames as the Linux build.
 - **Linux**: the release packages are checked outside the project (the launcher's self-test and
-  the game from the package matching the reference frames). On Linux the game was played from a
-  source build; the packages themselves have not been played yet. Reports from Linux players are
-  welcome.
+  the game from the package matching the reference frames). On CachyOS the game was played from
+  the v1.0.0 AppImage and from a source build; the `.tar.gz` has the same contents and was only
+  checked without a window. Reports from other Linux distributions are welcome.
 - Only one computer has been tried. AMD and Intel graphics cards have not been tried.
 
 ## Playing a release

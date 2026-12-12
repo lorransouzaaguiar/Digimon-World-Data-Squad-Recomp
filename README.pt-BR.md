@@ -39,7 +39,7 @@ não promete fidelidade total ao PS2.
 | Launcher no estilo do jogo, em português (Brasil) e inglês | ✅ |
 | Atualização pelo launcher (AppImage e `.zip` de Windows) | ✅ testada contra um servidor local no lugar do GitHub |
 | Windows 10/11 (`.zip`) | ✅ onde o autor joga |
-| Linux (AppImage e `.tar.gz`) | ✅ jogado no CachyOS a partir do código (veja abaixo); os pacotes são conferidos sem janela |
+| Linux (AppImage e `.tar.gz`) | ✅ jogado no CachyOS, pelo AppImage e a partir do código |
 | O resto do jogo, o final | ⬜ ainda não jogado |
 | macOS | ⬜ planejado |
 
@@ -57,8 +57,9 @@ Detalhes completos: [STATUS.md](STATUS.md).
   o build de Windows rodou no Wine (boot, ilha, batalha, uma conversa na DATS), ele desenhou os
   mesmos quadros que o build de Linux.
 - **Linux**: os pacotes de release são conferidos fora do projeto (o autoteste do launcher e o jogo
-  do pacote batendo com os quadros de referência). No Linux o jogo foi jogado a partir do código;
-  os pacotes em si ainda não foram jogados. Relatos de quem joga no Linux são bem-vindos.
+  do pacote batendo com os quadros de referência). No CachyOS o jogo foi jogado pelo AppImage da
+  v1.0.0 e a partir do código; o `.tar.gz` tem o mesmo conteúdo e só foi conferido sem janela.
+  Relatos de outras distribuições Linux são bem-vindos.
 - Só um computador foi usado. Placas de vídeo AMD e Intel não foram experimentadas.
 
 ## Jogando um release
