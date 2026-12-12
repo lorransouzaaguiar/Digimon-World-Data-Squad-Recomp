@@ -19,8 +19,9 @@ fidelity to the PS2.
 > [releases page](https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp/releases).
 >
 > **Playable from a new game into the third area** (Walter Island, DATS headquarters, Sneyato
-> Forest), with battles, menus, saving and loading, on Windows 11: 60 fps at 4K in widescreen on
-> the author's desktop. The rest of the game has not been played yet.
+> Forest), with battles, menus, saving and loading, on Windows 11 and on Linux (CachyOS): 60 fps
+> at 1440p and 4K, in 4:3, 16:9 and 21:9, on the author's desktop. The rest of the game has not
+> been played yet.
 
 ![Title screen, 16:9](docs/title_screen.png)
 
@@ -30,16 +31,16 @@ fidelity to the PS2.
 |---|---|
 | Recompilation: 1 executable, 95 C++ units, 61 VU1 programs; no unhandled system call or missing I/O module | ✅ |
 | Boot, logos, intro movie, title screen | ✅ |
-| New game, Walter Island, first battles, DATS headquarters, Sneyato Forest | ✅ played on Windows 11 |
+| New game, Walter Island, first battles, DATS headquarters, Sneyato Forest | ✅ played on Windows 11 and CachyOS |
 | Saving and loading (memory card in PCSX2's `.ps2` format) | ✅ |
 | Sound effects, music, voices | ✅ |
 | Controller and keyboard | ✅ |
-| Internal resolution 480p to 4K | ✅ played at 4K |
-| Widescreen (16:9 and 21:9) by the port's own hooks | ✅ played at 16:9 and 21:9 |
+| Internal resolution 480p to 4K | ✅ played at 1440p and 4K |
+| Widescreen (16:9 and 21:9) by the port's own hooks | ✅ played at 4:3, 16:9 and 21:9 |
 | Launcher in the game's style, English and Portuguese (Brazil) | ✅ |
 | Updates from the launcher (AppImage and Windows `.zip`) | ✅ tested against a local server standing in for GitHub |
 | Windows 10/11 (`.zip`) | ✅ where the author plays |
-| Linux (AppImage and `.tar.gz`) | 🟨 played in a window from a source build (see below); the packages are checked without a window |
+| Linux (AppImage and `.tar.gz`) | ✅ played on CachyOS from a source build (see below); the packages are checked without a window |
 | The rest of the game, the ending | ⬜ not played yet |
 | macOS | ⬜ planned |
 
@@ -47,19 +48,19 @@ Full details: [STATUS.md](STATUS.md) (Portuguese).
 
 ### What was tested, and how
 
-- **Windows 11**, on the author's desktop (NVIDIA GeForce RTX 5070, Vulkan): played from a new
-  game into Sneyato Forest, at 4K (3840×2160) in 16:9, at a steady 60 fps, with a controller.
-  Picture, sound and controls were checked by playing; widescreen menus, the dialogue box and the
-  battle screens were checked one by one.
+- **Windows 11 and Linux (CachyOS, KDE on Wayland)**, on the author's desktop (NVIDIA GeForce
+  RTX 5070, Vulkan): played from a new game into Sneyato Forest, at 1440p and 4K, in 4:3, 16:9
+  and 21:9, at a steady 60 fps, with a controller. Picture, sound and controls were checked by
+  playing; widescreen menus, the dialogue box and the battle screens were checked one by one.
 - **Automated checks, no window** (Linux and the Windows build under Wine): boot to the opening
   dialogue matches the reference frames bit for bit in 4:3; with widescreen on, the island, a
   battle, the menus, the DATS rooms and the dialogue box were compared frame by frame. Where the
   Windows build was run under Wine (boot, island, battle, a DATS conversation) it drew the same
   frames as the Linux build.
 - **Linux**: the release packages are checked outside the project (the launcher's self-test and
-  the game from the package matching the reference frames). The game has been played in a window
-  on Linux from a source build (CachyOS, KDE on Wayland, RTX 5070, Vulkan; 16:9 and 21:9, steady
-  60 fps); the packages themselves have not been played yet. Reports from Linux players are welcome.
+  the game from the package matching the reference frames). On Linux the game was played from a
+  source build; the packages themselves have not been played yet. Reports from Linux players are
+  welcome.
 - Only one computer has been tried. AMD and Intel graphics cards have not been tried.
 
 ## Playing a release

@@ -19,8 +19,8 @@ não promete fidelidade total ao PS2.
 > [página de releases](https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp/releases).
 >
 > **Jogável de um novo jogo até a terceira área** (Walter Island, sede da DATS, Sneyato Forest),
-> com batalhas, menus, save e load, no Windows 11: 60 fps em 4K e widescreen no computador do
-> autor. O resto do jogo ainda não foi jogado.
+> com batalhas, menus, save e load, no Windows 11 e no Linux (CachyOS): 60 fps em 1440p e 4K, em
+> 4:3, 16:9 e 21:9, no computador do autor. O resto do jogo ainda não foi jogado.
 
 ![Tela título, 16:9](docs/title_screen.png)
 
@@ -30,16 +30,16 @@ não promete fidelidade total ao PS2.
 |---|---|
 | Recompilação: 1 executável, 95 unidades de C++, 61 programas de VU1; nenhuma chamada de sistema sem tratamento nem módulo de E/S faltando | ✅ |
 | Boot, logos, vídeo de abertura, tela título | ✅ |
-| Novo jogo, Walter Island, primeiras batalhas, sede da DATS, Sneyato Forest | ✅ jogado no Windows 11 |
+| Novo jogo, Walter Island, primeiras batalhas, sede da DATS, Sneyato Forest | ✅ jogado no Windows 11 e no CachyOS |
 | Save e load (memory card no formato `.ps2` do PCSX2) | ✅ |
 | Efeitos sonoros, música, vozes | ✅ |
 | Controle e teclado | ✅ |
-| Resolução interna de 480p a 4K | ✅ jogado em 4K |
-| Widescreen (16:9 e 21:9) por hooks próprios do port | ✅ jogado em 16:9 e 21:9 |
+| Resolução interna de 480p a 4K | ✅ jogado em 1440p e 4K |
+| Widescreen (16:9 e 21:9) por hooks próprios do port | ✅ jogado em 4:3, 16:9 e 21:9 |
 | Launcher no estilo do jogo, em português (Brasil) e inglês | ✅ |
 | Atualização pelo launcher (AppImage e `.zip` de Windows) | ✅ testada contra um servidor local no lugar do GitHub |
 | Windows 10/11 (`.zip`) | ✅ onde o autor joga |
-| Linux (AppImage e `.tar.gz`) | 🟨 jogado com janela a partir do código (veja abaixo); os pacotes são conferidos sem janela |
+| Linux (AppImage e `.tar.gz`) | ✅ jogado no CachyOS a partir do código (veja abaixo); os pacotes são conferidos sem janela |
 | O resto do jogo, o final | ⬜ ainda não jogado |
 | macOS | ⬜ planejado |
 
@@ -47,19 +47,18 @@ Detalhes completos: [STATUS.md](STATUS.md).
 
 ### O que foi testado, e como
 
-- **Windows 11**, no computador do autor (NVIDIA GeForce RTX 5070, Vulkan): jogado de um novo jogo
-  até a Sneyato Forest, em 4K (3840×2160) e 16:9, a 60 fps estáveis, com controle. Imagem, som e
-  controles foram conferidos jogando; os menus em widescreen, a caixa de diálogo e as telas de
-  batalha foram conferidos um a um.
+- **Windows 11 e Linux (CachyOS, KDE no Wayland)**, no computador do autor (NVIDIA GeForce RTX
+  5070, Vulkan): jogado de um novo jogo até a Sneyato Forest, em 1440p e 4K, em 4:3, 16:9 e 21:9,
+  a 60 fps estáveis, com controle. Imagem, som e controles foram conferidos jogando; os menus em
+  widescreen, a caixa de diálogo e as telas de batalha foram conferidos um a um.
 - **Testes automáticos, sem janela** (Linux e o build de Windows no Wine): do boot ao diálogo de
   abertura, os quadros batem bit a bit com os de referência em 4:3; com widescreen, a ilha, uma
   batalha, os menus, as salas da DATS e a caixa de diálogo foram comparados quadro a quadro. Onde
   o build de Windows rodou no Wine (boot, ilha, batalha, uma conversa na DATS), ele desenhou os
   mesmos quadros que o build de Linux.
 - **Linux**: os pacotes de release são conferidos fora do projeto (o autoteste do launcher e o jogo
-  do pacote batendo com os quadros de referência). O jogo foi jogado com janela no Linux a partir do
-  código (CachyOS, KDE no Wayland, RTX 5070, Vulkan; 16:9 e 21:9, 60 fps estáveis); os pacotes em si
-  ainda não foram jogados. Relatos de quem joga no Linux são bem-vindos.
+  do pacote batendo com os quadros de referência). No Linux o jogo foi jogado a partir do código;
+  os pacotes em si ainda não foram jogados. Relatos de quem joga no Linux são bem-vindos.
 - Só um computador foi usado. Placas de vídeo AMD e Intel não foram experimentadas.
 
 ## Jogando um release
