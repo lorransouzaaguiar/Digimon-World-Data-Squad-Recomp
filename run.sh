@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Abre o jogo COM JANELA a partir do código (build/dwds_recomp), sem launcher e sem gerar .exe.
+# Abre o LAUNCHER a partir do código (jogo em build/dwds_recomp, sem gerar pacote): nele se
+# escolhem proporção, resolução, monitor, tela cheia, teclas etc. e se aperta Jogar.
 #
-#   ./run.sh                                  # 16:9, 1080p
-#   DWDS_ASPECT=21:9 DWDS_RES=1440 ./run.sh   # proporção (4:3 16:9 16:10 21:9 32:9) e resolução (480..2160)
-#   DWDS_MEMCARD=outro.ps2 ./run.sh           # outro memory card
-#   ./run.sh --fullscreen                     # argumentos extras vão para o runner
+#   ./run.sh                                  # launcher (opções em config/launcher.json, log em logs/)
+#   ./run.sh --direct                         # jogo direto, sem launcher: 16:9, 1080p
+#   DWDS_ASPECT=21:9 DWDS_RES=1440 ./run.sh --direct   # proporção (4:3 16:9 21:9) e resolução (480..2160)
+#   DWDS_MEMCARD=outro.ps2 ./run.sh --direct  # outro memory card
+#   ./run.sh --direct --fullscreen            # argumentos extras vão para o runner
 #
 # Memory card: o mesmo do launcher de Windows (%APPDATA%\dwds-recomp\save_data\dwds.ps2) quando
 # o script roda no WSL e esse arquivo existe; senão save_data/dwds.ps2 do projeto (no CachyOS,
@@ -21,6 +23,14 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
+
+# F5 grava em save_data/states/ nos dois modos (sem isto iria para a pasta de trabalho do jogo).
+mkdir -p "$ROOT/save_data/states"
+export PS2_STATE_DIR="${PS2_STATE_DIR:-$ROOT/save_data/states}"
+if [ "${1:-}" != "--direct" ]; then
+    exec "$ROOT/launcher.sh" "$@"
+fi
+shift
 
 EXE="$ROOT/build/dwds_recomp"
 ELF="$ROOT/games/dwds/disc/SLUS_215.98"
@@ -42,13 +52,12 @@ fi
 
 aspect="${DWDS_ASPECT:-16:9}"
 res="${DWDS_RES:-1080}"
+case "$aspect" in 4:3|16:9|21:9) ;; *) echo "run.sh: DWDS_ASPECT=$aspect (use 4:3, 16:9 ou 21:9)" >&2; exit 1 ;; esac
 case "$res" in 480) scale=1 ;; 720) scale=2 ;; 1080) scale=3 ;; 1440) scale=4 ;; 2160) scale=5 ;;
     *) echo "run.sh: DWDS_RES=$res (use 480, 720, 1080, 1440 ou 2160)" >&2; exit 1 ;; esac
 h=$(( res < 1080 ? res * 2 : res ))
 w=$(python3 -c "a,b='$aspect'.split(':');print(round($h*int(a)/int(b)))")
 
-mkdir -p "$ROOT/save_data/states"
-export PS2_STATE_DIR="${PS2_STATE_DIR:-$ROOT/save_data/states}"
 export PS2_ASPECT="$aspect" PS2_SCALE="$scale" PS2_WINDOW_SIZE="${w}x${h}"
 export PS2_WINDOW_TITLE="Digimon World Data Squad - Recomp (dev)" PS2_TITLE_STATS="${PS2_TITLE_STATS:-1}"
 export PS2_QUIT_KEYS="${PS2_QUIT_KEYS:-ctrl+q}" PS2_QUIT_PAD="${PS2_QUIT_PAD:-select+start}"

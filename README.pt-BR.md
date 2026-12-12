@@ -35,11 +35,11 @@ não promete fidelidade total ao PS2.
 | Efeitos sonoros, música, vozes | ✅ |
 | Controle e teclado | ✅ |
 | Resolução interna de 480p a 4K | ✅ jogado em 4K |
-| Widescreen (16:9, 16:10, 21:9, 32:9) por hooks próprios do port | ✅ jogado em 16:9; os mais largos conferidos sem janela |
+| Widescreen (16:9 e 21:9) por hooks próprios do port | ✅ jogado em 16:9 e 21:9 |
 | Launcher no estilo do jogo, em português (Brasil) e inglês | ✅ |
 | Atualização pelo launcher (AppImage e `.zip` de Windows) | ✅ testada contra um servidor local no lugar do GitHub |
 | Windows 10/11 (`.zip`) | ✅ onde o autor joga |
-| Linux (AppImage e `.tar.gz`) | 🟨 compilado e conferido sem janela (veja abaixo); ainda não jogado com janela |
+| Linux (AppImage e `.tar.gz`) | 🟨 jogado com janela a partir do código (veja abaixo); os pacotes são conferidos sem janela |
 | O resto do jogo, o final | ⬜ ainda não jogado |
 | macOS | ⬜ planejado |
 
@@ -57,8 +57,9 @@ Detalhes completos: [STATUS.md](STATUS.md).
   o build de Windows rodou no Wine (boot, ilha, batalha, uma conversa na DATS), ele desenhou os
   mesmos quadros que o build de Linux.
 - **Linux**: os pacotes de release são conferidos fora do projeto (o autoteste do launcher e o jogo
-  do pacote batendo com os quadros de referência), mas o jogo **ainda não** foi jogado com janela
-  no Linux: o autor desenvolve no WSL e joga no Windows. Relatos de quem joga no Linux são bem-vindos.
+  do pacote batendo com os quadros de referência). O jogo foi jogado com janela no Linux a partir do
+  código (CachyOS, KDE no Wayland, RTX 5070, Vulkan; 16:9 e 21:9, 60 fps estáveis); os pacotes em si
+  ainda não foram jogados. Relatos de quem joga no Linux são bem-vindos.
 - Só um computador foi usado. Placas de vídeo AMD e Intel não foram experimentadas.
 
 ## Jogando um release
@@ -119,7 +120,7 @@ Nunca compartilhe arquivos do jogo, nem os anexe a relatos de bug.
 | Tela | O que faz |
 |---|---|
 | Jogar | a imagem do disco (`.iso`), placa de vídeo detectada, versão, botão Jogar; atualizações (veja abaixo) |
-| Gráficos | API gráfica (Vulkan ou OpenGL); resolução interna (480p a 4K); proporção (4:3, 16:9, 16:10, 21:9, 32:9); o monitor em que o jogo abre, tela cheia, sincronização vertical, FPS na barra de título; o modo paralelo |
+| Gráficos | API gráfica (Vulkan ou OpenGL); resolução interna (480p a 4K); proporção (4:3, 16:9, 21:9); em 21:9, o campo de visão (híbrido ou máximo); o monitor em que o jogo abre, tela cheia, sincronização vertical, FPS na barra de título; o modo paralelo |
 | Controles | teclado como controle 1 (liga/desliga) e suas teclas; atalhos que fecham o jogo (teclado e controle) |
 | Saves e dados | os saves do memory card, backup, exportação em `.zip`, importação de cartão `.ps2` do PCSX2 (o cartão atual ganha um backup antes) |
 | Suporte | o que tentar se o jogo estiver lento, pasta de logs, relatório de problema (sistema, placa de vídeo, opções, resumo de FPS) sem o nome da sua pasta pessoal |
@@ -188,13 +189,13 @@ scripts/setup.sh                 # submódulo do toolkit, patch do projeto, ferr
 scripts/regen.sh --explore       # gera src/recompiled/ a partir do seu disco
 cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
 cmake --build build -j$(nproc)
-./run.sh                         # abre o jogo numa janela
+./run.sh                         # abre o launcher (./run.sh --direct: o jogo numa janela)
 ```
 
 Compilar o código gerado pede vários GB de RAM; diminua o `-j` se faltar memória. O código gerado
 precisa do clang (usa `musttail`); o GCC não serve.
 
-`DWDS_RES=1440 DWDS_ASPECT=21:9 ./run.sh` escolhe a resolução interna e a proporção sem o launcher.
+`DWDS_RES=1440 DWDS_ASPECT=21:9 ./run.sh --direct` escolhe a resolução interna e a proporção sem o launcher.
 
 ### Build de Windows (compilação cruzada no Linux)
 

@@ -79,7 +79,7 @@ CARD_NAME = "dwds.ps2"
 KEEP_LOGS = 10
 # Resolução interna: altura escolhida -> múltiplo da imagem do PS2 (448 linhas) que a alcança.
 RES_SCALE = {480: 1, 720: 2, 1080: 3, 1440: 4, 2160: 5}
-ASPECTS = ("4:3", "16:9", "16:10", "21:9", "32:9")   # PS2_ASPECT; widescreen próprio: src/hooks/widescreen.cpp
+ASPECTS = ("4:3", "16:9", "21:9")   # PS2_ASPECT; as únicas com suporte; widescreen próprio: src/hooks/widescreen.cpp
 
 DEFAULTS = {
     "iso": "",               # imagem do disco do usuário; "" = <dados>/game_data/dwds.iso
@@ -89,7 +89,8 @@ DEFAULTS = {
     "vsync": False,          # PS2_VSYNC: sem ele o relógio do áudio dita o ritmo (como o toolkit faz)
     "renderer": "vulkan",    # vulkan | opengl (backend do wgpu: PS2_GPU_BACKEND)
     "res": 480,              # altura da imagem: 480 (original) | 720 | 1080 | 1440 | 2160 (PS2_SCALE 1..5)
-    "aspect": "4:3",         # proporção: 4:3 (original) | 16:9 | 16:10 | 21:9 | 32:9 (PS2_ASPECT)
+    "aspect": "4:3",         # proporção: 4:3 (original) | 16:9 | 21:9 (PS2_ASPECT)
+    "fov": "hybrid",         # só em 21:9: hybrid = alarga até o 16:9 e o resto é zoom | max = campo máximo (DWDS_WS_FOV)
     "parallel": True,        # emulação, VU1 e GS em threads separadas (padrão do toolkit); off = PS2_ONE_THREAD
     "title_stats": False,    # FPS/CPU/GPU na barra de título da janela (PS2_TITLE_STATS)
     "keyboard": True,
@@ -188,8 +189,13 @@ STR = {
                  "pedem mais da placa de vídeo. O PS2 desenha 448 linhas: o jogo usa o múltiplo delas que chega "
                  "na altura escolhida (720p = 2×, 1080p = 3×, 1440p = 4×, 4K = 5×).",
         "aspect": "Proporção", "aspect_orig": "4:3 (original)",
-        "aspect_d": "Em 16:9, 16:10, 21:9 (ultrawide) ou 32:9 (super ultrawide) o cenário 3D aparece mais largo, "
+        "aspect_d": "Em 16:9 ou 21:9 (ultrawide) o cenário 3D aparece mais largo, "
                     "sem esticar. Diálogos, menus, textos e vídeos continuam em 4:3 no meio da tela.",
+        "fov": "Campo de visão no ultrawide", "fov_hybrid": "Híbrido — padrão", "fov_max": "Máximo",
+        "fov_d": "Os cenários do jogo não foram feitos para uma visão tão "
+                 "larga. Híbrido: a cena alarga até o campo de visão do 16:9 e o resto vira zoom (corta um pouco "
+                 "em cima e embaixo). Máximo: mostra tudo o que cabe; em alguns lugares aparece o fim do cenário "
+                 "nas laterais.",
         "renderer": "API gráfica", "r_vk": "Vulkan — padrão", "r_gl": "OpenGL",
         "renderer_d": "É a forma como o jogo fala com a placa de vídeo. Vulkan e OpenGL desenham a mesma imagem; "
                       "o Vulkan é o mais rápido, principalmente em resolução alta.",
@@ -306,8 +312,13 @@ STR = {
                  "more of the graphics card. The PS2 draws 448 lines: the game uses the multiple of them that "
                  "reaches the chosen height (720p = 2×, 1080p = 3×, 1440p = 4×, 4K = 5×).",
         "aspect": "Aspect ratio", "aspect_orig": "4:3 (original)",
-        "aspect_d": "At 16:9, 16:10, 21:9 (ultrawide) or 32:9 (super ultrawide) the 3D scenery gets wider, "
+        "aspect_d": "At 16:9 or 21:9 (ultrawide) the 3D scenery gets wider, "
                     "without stretching. Dialogue, menus, text and movies stay 4:3 in the middle of the screen.",
+        "fov": "Ultrawide field of view", "fov_hybrid": "Hybrid — default", "fov_max": "Maximum",
+        "fov_d": "The game's scenery was not built for such a wide "
+                 "view. Hybrid: the scene widens up to the 16:9 field of view and the rest becomes zoom (a little "
+                 "is cut at the top and bottom). Maximum: shows everything that fits; in some places the end of "
+                 "the scenery shows at the sides.",
         "renderer": "Graphics API", "r_vk": "Vulkan — default", "r_gl": "OpenGL",
         "renderer_d": "This is how the game talks to your graphics card. Vulkan and OpenGL draw the same picture; "
                       "Vulkan is the faster one, mostly at high resolutions.",
@@ -421,6 +432,8 @@ class Backend(QObject):
             self.cfg["res"] = 480
         if self.cfg["aspect"] not in ASPECTS:
             self.cfg["aspect"] = "4:3"
+        if self.cfg["fov"] not in ("hybrid", "max"):
+            self.cfg["fov"] = "hybrid"
         if self.cfg["renderer"] not in ("vulkan", "opengl"):
             self.cfg["renderer"] = "vulkan"
         for k in COMBO_KEYS:
@@ -981,6 +994,7 @@ class Backend(QObject):
         aw, ah = (int(x) for x in c["aspect"].split(":"))
         env["PS2_WINDOW_SIZE"] = "%dx%d" % (round(h * aw / ah), h)
         env["PS2_ASPECT"] = c["aspect"]
+        env["DWDS_WS_FOV"] = c["fov"]
         if not c["parallel"]:
             env["PS2_ONE_THREAD"] = "1"
         if c["vsync"]:
@@ -1017,9 +1031,9 @@ class Backend(QObject):
 
     def _config_header(self) -> str:
         c = self.cfg
-        return ("Config: launcher %s | renderer=%s res=%s aspect=%s parallel=%s fullscreen=%s vsync=%s title_stats=%s "
+        return ("Config: launcher %s | renderer=%s res=%s aspect=%s fov=%s parallel=%s fullscreen=%s vsync=%s title_stats=%s "
                 "keyboard=%s keymap=%s quit=%s/%s display=%s | GPU: %s\n"
-                % (self.version, c["renderer"], c["res"], c["aspect"], c["parallel"], c["fullscreen"], c["vsync"], c["title_stats"], c["keyboard"],
+                % (self.version, c["renderer"], c["res"], c["aspect"], c["fov"], c["parallel"], c["fullscreen"], c["vsync"], c["title_stats"], c["keyboard"],
                    len(c["keymap"]), c["quit_keys"] or "off", c["quit_pad"] or "off", "auto" if not c["display"] else "set",
                    self._gpu))
 

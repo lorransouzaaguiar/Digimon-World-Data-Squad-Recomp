@@ -1,6 +1,6 @@
 # STATUS — Digimon World Data Squad (PS2 NTSC-U) → nativo
 
-Última atualização: 2026-12-12 (pacote v0.1.5-teste no Desktop: correção dos efeitos sonoros)
+Última atualização: 2026-12-12 (ambiente no CachyOS com a placa real; falha ao sair sem janela corrigida)
 
 | Marco | Estado |
 |---|---|
@@ -68,11 +68,27 @@
 - [ ] Launcher no Windows real (no Wine não abre: o Qt 6.12 usa a `icuuc.dll` do Windows 10 1903+, que o Wine não tem)
 - [ ] Janela do jogo com as opções novas (teclas trocadas, atalhos de fechar, monitor, vsync, tamanho da janela) — só com janela, não verificado
 - [x] `scripts/package_release.sh` (2026-12-12): AppImage + tar.gz; jogo pelo zig (glibc 2.35, libc++ estática), SDL2 da `pysdl2-dll`, launcher com Python portátil + PySide6 (sem PyInstaller), xcb-util do Ubuntu 22.04; glibc mínima do pacote 2.35. Conferido fora do projeto: `--selftest` do AppImage (com pasta de dados temporária) e 12 quadros do boot do jogo do pacote = referência
-- [x] F5 na janela grava estado de depuração (para reproduzir um ponto sem janela); não testado com janela. Roteiro da sessão no CachyOS em `docs/SESSAO-CACHYOS.md`
+- [x] F5 na janela grava estado de depuração (para reproduzir um ponto sem janela); usado pelo usuário no CachyOS (2026-12-12)
 - [x] READMEs (en/pt-BR) com capturas em `docs/`, notas `docs/releases/v1.0.0.md` (release ainda não publicado: repositório privado)
 - Ícone próprio (`packaging/dwds-recomp.png`, `scripts/make_icon.py`); `LICENSE` MIT criado
 
+## Linux real (CachyOS, 2026-12-12)
+
+- [x] Ambiente: CachyOS, RTX 5070 (NVIDIA 620.85.02, Vulkan), clang 23.1.5, sdl2-compat; `setup.sh`, `regen.sh --explore` (95 unidades, 61 programas VU1, 0 endereços novos) e build sem avisos
+- [x] Boot sem janela na placa real: 3600 quadros em ~7 s, sem faltas; quadros iguais entre rodadas; contra o WSL só arredondamento da GPU (≤ 5/255) → referência local `analysis/shots-cachyos/`
+- [x] Falha de segmentação ao sair sem janela (driver NVIDIA) corrigida no patch do toolkit (PORT_NOTES §4-L)
+- [x] Estados do Windows carregam aqui; ilha, encontro, menu do △, comandos da batalha, "DATS Menu" e conversa com o Sampson conferidos em 16:9
+- [x] `./launcher.sh --selftest`, `test_launcher.py` (com o cartão do usuário) e `test_updater.py` passam
+- [x] Com janela: o usuário jogou pelo `./run.sh` (16:9, 1080p) e gravou 5 estados com F5; o log marca 59,8–59,9 fps, sem faltas. Imagem, som e controle: sem relato dele ainda
+- [x] DATS em 4:3 depois do Creepymon: zoom também quando o cenário (`0x301E7C`) é 7; conferido sem janela no estado do usuário (16:9). Falta ele ver na janela
+- [x] Diálogo no arranjo do original (retrato no canto esquerdo, texto ao lado, brilho azul sem esticar) e tela "Now Loading" de ponta a ponta com logo e texto nos cantos: conferidos sem janela em 16:9, 16:10, 21:9 e 32:9 (diálogo) e 16:9 (carregamento); ilha, encontro, menus e "DATS Menu" bit a bit iguais ao build anterior; 4:3 idêntico à referência. O usuário confirmou na janela: DATS e mensagens ok
+- [x] Relatos da mesma sessão corrigidos e conferidos sem janela em 16:9 (falta ele ver): retrato do Creepymon por cima do texto (retrato maior que o das pessoas) e clarão rosa da cena dele em 4:3 (sprite liso tratado como vídeo); boot em 16:9 com vídeo, estados e 4:3 sem mudança. Confirmado pelo usuário na janela
+- [x] `./run.sh` abre o launcher (`--direct` para o jogo sem launcher); o usuário jogou em 21:9, 1440p, pelo launcher no CachyOS
+- [x] Legenda das cenas com o nome por cima da fala ("Marcus", 16:9 e 21:9): nome e fala são textos separados na mesma linha; conferido sem janela em 21:9 nas 4 gravações dele; boot em 16:9, estados e 4:3 sem mudança. Falta ele ver
+- [x] Ultrawide híbrido (padrão) × campo máximo, opção nova na aba Gráficos (`DWDS_WS_FOV`): em 21:9 a borda do mapa na Sneyato Forest some; conferido sem janela em floresta, ilha, batalha, cenas e menu do △; 16:9 e 4:3 bit a bit iguais, 21:9 "máximo" igual ao de antes; testes do launcher passam. Falta ele ver
+- [x] Proporções com suporte: só 4:3, 16:9 e 21:9 (decisão do usuário); 16:10 e 32:9 saíram do launcher, do `run.sh --direct`, dos READMEs e das notas da v1.0.0. A opção do campo de visão só aparece com 21:9 escolhido (conferido por captura fora da tela)
+
 ## Não testado / limites conhecidos
 
-- Nada foi visto em janela; áudio não ouvido; nenhum controle real testado.
+- Pacotes de Linux (AppImage, tar.gz) nunca jogados com janela; no Linux, som e controle sem relato explícito do usuário.
 - GPU real no WSL2: sem acesso a `/dev/dri/renderD128` (grupo `render`); testes daqui usam llvmpipe.

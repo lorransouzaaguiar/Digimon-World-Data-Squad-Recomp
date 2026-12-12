@@ -27,7 +27,8 @@ pacotes de release e atualização automática no mesmo modelo do port de Digimo
   launcher no Windows real **não verificado** (no Wine o Qt 6.12 não abre: falta `icuuc.dll`).
   Aba Gráficos refeita no modelo do DW4 (API Vulkan/OpenGL, 480p–4K = `PS2_SCALE` 1–5, desempenho) e
   visual com as cores da interface do jogo.
-- **Widescreen (2026-12-11):** 4:3/16:9/16:10/21:9/32:9 por `PS2_ASPECT` + `src/hooks/widescreen.cpp`
+- **Widescreen (2026-12-11):** 4:3/16:9/21:9 (só estas têm suporte, decisão do usuário em 2026-12-12;
+  16:10 e 32:9 saíram do launcher e do `run.sh`) por `PS2_ASPECT` + `src/hooks/widescreen.cpp`
   (hook por `config/probes.txt` → `ps2::set_probe` na `sceVu0ViewScreenMatrix` 0x1C9420, frustum
   0x368C9C, filtro de primitiva do GS para texto e vídeo). 4:3 idêntico ao original; verificado sem
   janela em ilha, diálogo, logos, vídeo e título. Menus de tela cheia (carregar, △, "Battle Drive"):
@@ -41,11 +42,20 @@ pacotes de release e atualização automática no mesmo modelo do port de Digimo
   (privado por enquanto). READMEs (en/pt-BR, imagens em `docs/`), `scripts/package_release.sh`
   (AppImage + tar.gz) e notas `docs/releases/v1.0.0.md` prontos; o release v1.0.0 só sai quando o
   usuário tornar o repositório público e pedir. Pacote de Linux conferido fora do projeto
-  (selftest; jogo do pacote = referência); Linux nunca jogado com janela.
-- **PRÓXIMA SESSÃO (CachyOS, dual boot do usuário):** siga `docs/SESSAO-CACHYOS.md` — montar o
-  ambiente com a ISO e o `.zip` de estados que o usuário traz do Windows, primeiro teste com janela
-  no Linux e a correção da DATS em 4:3 depois do Creepymon (diagnóstico `[dwds] área` no log; F5 na
-  janela grava estado em `save_data/states/`).
+  (selftest; jogo do pacote = referência); pacotes de Linux nunca jogados com janela.
+- **CachyOS (2026-12-12):** ambiente montado no Linux real (RTX 5070, NVIDIA 620, KDE/Wayland): ISO em
+  `game_data/dwds.iso`, cartão do usuário em `save_data/dwds.ps2`, estados em `analysis/`. Boot sem janela ok;
+  referência de identidade desta máquina em `analysis/shots-cachyos/` (a do WSL difere só por
+  arredondamento da GPU). Falha de segmentação ao sair sem janela corrigida (patch, PORT_NOTES §4-L).
+  O usuário jogou com janela (`./run.sh`, 60 fps no log; imagem/som/controle sem relato) e gravou
+  estados em `save_data/states/` (diálogo na ilha, cidade, "Now Loading", cena da DATS). Feito com
+  eles, só no código (sem pacote): zoom da DATS também pelo cenário (`0x301E7C` = 7), diálogo no
+  arranjo do original (retrato no canto esquerdo) e "Now Loading" de ponta a ponta. O usuário confirmou na
+  janela (DATS e mensagens ok). Depois, pelos relatos dele: retrato do Creepymon no canto e clarão
+  rosa da cena dele de ponta a ponta — confirmados por ele. O `./run.sh` passou a abrir o launcher (`--direct` = jogo direto) e ele
+  joga em 21:9 por ali. Legenda das cenas com o nome por cima da fala corrigida e ultrawide híbrido
+  (opção "Campo de visão no ultrawide" no launcher, `DWDS_WS_FOV=hybrid|max`), **falta ele ver**. Para testar sem tocar
+  no executável em uso: `build-dev/`.
 
 ## Método e base técnica
 
@@ -109,7 +119,8 @@ scripts/setup.sh                                 # ✅ submódulo, patch, eereco
 scripts/regen.sh [--explore]                     # ✅ C++ em src/recompiled/ (--explore: port.sh + sementes em config/entries.txt)
 cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang   # ✅ 1ª vez
 cmake --build build -j$(nproc)                   # ✅ -> build/dwds_recomp
-./run.sh                                         # ✅ jogo com janela (AVISE antes); mesmo cartão do .exe; no WSL usa a GPU pelo GL d3d12; DWDS_ASPECT/DWDS_RES
+./run.sh                                         # ✅ abre o LAUNCHER a partir do código (AVISE antes); F5 grava em save_data/states/
+./run.sh --direct                                # ✅ jogo com janela sem launcher; no WSL usa a GPU pelo GL d3d12; DWDS_ASPECT/DWDS_RES
 scripts/soak.py --golden                         # sem janela, roteiro + frames de referência
 scripts/triage.py <log>                          # resumo e veredito de um log
 scripts/build_win.sh                             # ✅ .exe por llvm-mingw (clang; gcc não serve: musttail) -> build-win/

@@ -35,11 +35,11 @@ fidelity to the PS2.
 | Sound effects, music, voices | ✅ |
 | Controller and keyboard | ✅ |
 | Internal resolution 480p to 4K | ✅ played at 4K |
-| Widescreen (16:9, 16:10, 21:9, 32:9) by the port's own hooks | ✅ played at 16:9; the wider ones checked without a window |
+| Widescreen (16:9 and 21:9) by the port's own hooks | ✅ played at 16:9 and 21:9 |
 | Launcher in the game's style, English and Portuguese (Brazil) | ✅ |
 | Updates from the launcher (AppImage and Windows `.zip`) | ✅ tested against a local server standing in for GitHub |
 | Windows 10/11 (`.zip`) | ✅ where the author plays |
-| Linux (AppImage and `.tar.gz`) | 🟨 built and checked without a window (see below); not played with a window yet |
+| Linux (AppImage and `.tar.gz`) | 🟨 played in a window from a source build (see below); the packages are checked without a window |
 | The rest of the game, the ending | ⬜ not played yet |
 | macOS | ⬜ planned |
 
@@ -57,9 +57,9 @@ Full details: [STATUS.md](STATUS.md) (Portuguese).
   Windows build was run under Wine (boot, island, battle, a DATS conversation) it drew the same
   frames as the Linux build.
 - **Linux**: the release packages are checked outside the project (the launcher's self-test and
-  the game from the package matching the reference frames), but the game has **not** been played
-  in a window on Linux yet: the author develops on WSL and plays on Windows. Reports from Linux
-  players are welcome.
+  the game from the package matching the reference frames). The game has been played in a window
+  on Linux from a source build (CachyOS, KDE on Wayland, RTX 5070, Vulkan; 16:9 and 21:9, steady
+  60 fps); the packages themselves have not been played yet. Reports from Linux players are welcome.
 - Only one computer has been tried. AMD and Intel graphics cards have not been tried.
 
 ## Playing a release
@@ -121,7 +121,7 @@ The same on Linux and Windows. In a release it is what the download opens; from 
 | Screen | What it does |
 |---|---|
 | Play | the disc image (`.iso`), detected graphics card, version, Play button; updates (see below) |
-| Graphics | graphics API (Vulkan or OpenGL); internal resolution (480p to 4K); aspect ratio (4:3, 16:9, 16:10, 21:9, 32:9); the display the game opens on, fullscreen, vertical sync, FPS in the title bar; the parallel mode |
+| Graphics | graphics API (Vulkan or OpenGL); internal resolution (480p to 4K); aspect ratio (4:3, 16:9, 21:9); at 21:9, the field of view (hybrid or maximum); the display the game opens on, fullscreen, vertical sync, FPS in the title bar; the parallel mode |
 | Controls | keyboard as controller 1 on/off and its keys; shortcuts that quit the game (keyboard and controller) |
 | Saves & data | the memory card's saves, backup, `.zip` export, import of a PCSX2 `.ps2` card (the current card is backed up first) |
 | Support | what to try if the game is slow, log folder, a problem report (system, graphics card, options, frame-rate summary) without your home folder's name |
@@ -189,13 +189,13 @@ scripts/setup.sh                 # toolkit submodule, this project's patch, reco
 scripts/regen.sh --explore       # generates src/recompiled/ from your disc
 cmake -S . -B build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
 cmake --build build -j$(nproc)
-./run.sh                         # opens the game in a window
+./run.sh                         # opens the launcher (./run.sh --direct: the game in a window)
 ```
 
 Compiling the generated code needs several GB of RAM; lower `-j` if the build runs out of memory.
 The generated code needs clang (it uses `musttail`); GCC does not work.
 
-`DWDS_RES=1440 DWDS_ASPECT=21:9 ./run.sh` sets the internal resolution and the aspect ratio
+`DWDS_RES=1440 DWDS_ASPECT=21:9 ./run.sh --direct` sets the internal resolution and the aspect ratio
 without the launcher.
 
 ### Windows build (cross-compiled on Linux)

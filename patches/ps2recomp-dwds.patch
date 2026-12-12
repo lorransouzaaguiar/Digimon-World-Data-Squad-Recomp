@@ -58,6 +58,22 @@ index dabf439..61a1f21 100644
          return()
      endif()
  
+diff --git a/host/main.cpp b/host/main.cpp
+index ade4cba..443d9ae 100644
+--- a/host/main.cpp
++++ b/host/main.cpp
+@@ -162,5 +162,10 @@ int main(int argc, char **argv) {
+         });
+     }
+ #endif
+-    return emulate();
++    // Leave without running exit handlers, as the window path does: the Vulkan driver may still
++    // be compiling a pipeline on a thread of its own, and unloading it under that thread crashes
++    // (NVIDIA 620 on Linux: SIGSEGV in libnvidia-gpucomp after "frame limit reached").
++    const int result = emulate();
++    std::fflush(nullptr);
++    std::_Exit(result);
+ }
 diff --git a/host/window.cpp b/host/window.cpp
 index 4151e26..94e88a5 100644
 --- a/host/window.cpp

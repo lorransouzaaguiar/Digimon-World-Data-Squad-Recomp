@@ -540,10 +540,21 @@ ApplicationWindow {
                         label: t.aspect; hint: t.aspect_d
                         Combo {
                             width: 215
-                            readonly property var ratios: ["4:3", "16:9", "16:10", "21:9", "32:9"]
-                            model: [t.aspect_orig, "16:9", "16:10", "21:9 (ultrawide)", "32:9 (super ultrawide)"]
+                            readonly property var ratios: ["4:3", "16:9", "21:9"]
+                            model: [t.aspect_orig, "16:9", "21:9 (ultrawide)"]
                             currentIndex: Math.max(0, ratios.indexOf(app.opt("aspect")))
                             onActivated: i => app.setOpt("aspect", ratios[i])
+                        }
+                    }
+                    OptRow {
+                        visible: (app.rev, app.opt("aspect") === "21:9")     // só o ultrawide tem escolha
+                        label: t.fov; hint: t.fov_d
+                        Combo {
+                            width: 215
+                            readonly property var modes: ["hybrid", "max"]
+                            model: [t.fov_hybrid, t.fov_max]
+                            currentIndex: Math.max(0, modes.indexOf(app.opt("fov")))
+                            onActivated: i => app.setOpt("fov", modes[i])
                         }
                     }
                 }
