@@ -149,7 +149,9 @@ O widescreen é trabalho próprio do port, não um patch do PCSX2: hooks na proj
 - A caixa de diálogo vai de ponta a ponta no arranjo do original: retrato no canto esquerdo, nome
   e fala ao lado. Nas cenas com faixas pretas, a legenda (nome e fala) fica no lugar certo.
 - A tela "Now Loading" e os clarões das cenas vão de ponta a ponta.
-- As salas da DATS, desenhadas para tela 4:3, ganham um zoom para as bordas não aparecerem.
+- As salas da DATS, desenhadas para tela 4:3, ganham um zoom para as bordas não aparecerem. As
+  cenas de história com câmera baixa fora da ilha levam o mesmo zoom: o céu delas acaba na borda
+  do 4:3.
 - Em **4:3** a imagem é idêntica à original (conferido quadro a quadro).
 
 As proporções com suporte são **4:3, 16:9 e 21:9**. Em 21:9 o launcher mostra duas opções a mais:

@@ -152,7 +152,8 @@ Widescreen is the port's own work, not a PCSX2 patch: hooks on the game's projec
   name and line beside it. In scenes with black bars, the subtitle (name and line) sits in the
   right place.
 - The "Now Loading" screen and scene flashes go from edge to edge.
-- The DATS rooms, drawn for a 4:3 screen, are zoomed in so their edges do not show.
+- The DATS rooms, drawn for a 4:3 screen, are zoomed in so their edges do not show. Story scenes
+  shot from a low camera outside the island get the same zoom: their sky ends at the 4:3 edge.
 - With **4:3** the picture is identical to the original (checked frame by frame).
 
 The supported aspect ratios are **4:3, 16:9 and 21:9**. At 21:9 the launcher shows two more options:

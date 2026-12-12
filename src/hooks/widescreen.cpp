@@ -81,6 +81,27 @@ bool is_2d_camera(const ps2::Cpu &c) {
 constexpr std::uint32_t kDatsRoomCamera = 0x005E2950;
 bool is_scene_camera(const ps2::Cpu &c) { return c.r[4].w[0] == kDatsRoomCamera; }
 
+// Cenas com a câmera baixa (relato do usuário, cidade: canto preto no alto à direita em 16:9 e
+// 21:9). O céu é uma malha do próprio cenário que acaba logo depois da borda da tela 4:3: alargar
+// a cena mostra o fim dele. Quando o horizonte entra no quadro, a cena leva o mesmo zoom das salas
+// da DATS (campo de visão horizontal do 4:3) -- escolha do usuário, 2026-12-12. Na exploração da
+// cidade e da floresta a câmera olha 30 graus para baixo (frente.y = -0,5), o céu não aparece e a
+// cena continua larga. Ficam de fora os cenários cujo céu sobra dos lados (conferidos em 21:9):
+// a ilha (9), onde a própria exploração é de câmera baixa, e a arena das batalhas (13).
+// A struct da câmera começa 0x30 antes da matriz passada à função; a direção para onde ela olha
+// fica em +0xC0 (x, y, z; y negativo = para baixo).
+constexpr std::uint32_t kStageIsland = 9, kStageBattle = 13;
+constexpr std::uint32_t kCameraForwardY = 0xC4 - 0x30;
+// O horizonte está no quadro quando a câmera olha menos para baixo do que a metade do campo de
+// visão vertical: tan = 224 / (640 x 0,9333) -> 20,6 graus, seno 0,35.
+constexpr float kHorizonInView = -0.36f;
+bool sky_ends_at_43(const ps2::Cpu &c) {
+    static const bool on = flag("DWDS_WS_SCENE_ZOOM");
+    const std::uint32_t stage = ps2::ld32(kCurrentStage);
+    if (!on || stage == kStageIsland || stage == kStageBattle) return false;
+    return std::bit_cast<float>(ps2::ld32(c.r[4].w[0] + kCameraForwardY)) > kHorizonInView;
+}
+
 void on_view_screen_matrix(ps2::Cpu &c, std::uint32_t) {
     static const bool on = flag("DWDS_WS_3D");
     const float f = wide_factor();
@@ -90,7 +111,7 @@ void on_view_screen_matrix(ps2::Cpu &c, std::uint32_t) {
     // embaixo, mesmo campo de visão horizontal do 4:3) em vez de alargar -- escolha do usuário,
     // 2026-12-12. Câmeras da interface (2D e 3D) são sempre estreitadas, para diálogos e menus
     // saírem certos.
-    const bool zoom = is_scene_camera(c) && in_dats_room();
+    const bool zoom = is_scene_camera(c) && (in_dats_room() || sky_ends_at_43(c));
     // DWDS_WS_LOG=1: registra área, cenário e câmera a cada mudança (para achar salas que saiam erradas).
     static const bool log = std::getenv("DWDS_WS_LOG") && std::atoi(std::getenv("DWDS_WS_LOG")) != 0;
     if (log && !is_2d_camera(c)) {
