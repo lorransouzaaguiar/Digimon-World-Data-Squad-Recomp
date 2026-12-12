@@ -211,8 +211,10 @@ STR = {
                         "largura que teria numa tela 16:9, com o retrato no canto dela.",
         "perf": "Desempenho", "parallel": "Emulação e placa de vídeo em paralelo",
         "parallel_d": "Ligado (padrão), o jogo, a unidade vetorial do PS2 (VU1) e o desenho rodam ao mesmo tempo em "
-                      "núcleos diferentes do processador. Desligue só se aparecer algo estranho na tela ou se o "
-                      "processador tiver 2 núcleos: tudo passa a rodar num núcleo só, mais lento.",
+                      "núcleos diferentes do processador, com folga para manter os 60 quadros por segundo. Desligado, "
+                      "tudo roda num núcleo só: a imagem é a mesma, mas esse núcleo trabalha perto do limite e o jogo "
+                      "pode ficar lento num processador mais fraco. Deixe ligado; desligue só para testar se a imagem "
+                      "falhar ou o jogo travar com o seu driver de vídeo.",
         "title_stats": "FPS na barra de título",
         "title_stats_d": "Mostra no título da janela os quadros por segundo e o uso de processador (CPU) e placa de "
                          "vídeo (GPU). Não aparece em tela cheia.",
@@ -274,6 +276,22 @@ STR = {
                     "o fim do último log em um arquivo de texto, sem o nome da sua pasta pessoal. Nenhum arquivo do "
                     "jogo entra.",
         "report_done": "Relatório gravado em: ", "no_log": "Ainda não há log: jogue uma vez pelo launcher.",
+        "bug": "Relatar um problema",
+        "bug_d": "Achou um erro? O botão abre no navegador um relato novo na página do projeto no GitHub, já com os "
+                 "dados do seu computador, e grava um arquivo .zip com o relatório e o log do jogo.\n"
+                 "1. Descreva o que aconteceu e como repetir.\n"
+                 "2. Arraste o arquivo .zip da pasta que o launcher abriu para dentro da caixa de texto do relato "
+                 "(ou clique na barra embaixo dela e escolha o arquivo). Sem o log quase nunca dá para achar a causa.\n"
+                 "3. Confira e envie com a sua conta do GitHub. Nada é enviado sozinho.",
+        "bug_done": "Relato aberto no navegador. Antes de enviar, arraste para a caixa de texto dele o arquivo: ",
+        "bug_title": "[Bug] ",
+        "bug_what": "### O que aconteceu\n(descreva o problema e em que parte do jogo)",
+        "bug_steps": "### Como repetir\n(o que você fez antes de acontecer)",
+        "bug_machine": "### Computador e opções",
+        "bug_attach": "> **Antes de enviar, anexe o log:** arraste o arquivo `%s` para dentro desta caixa de texto. "
+                      "Ele está na pasta de logs que o launcher acabou de abrir. Também dá para clicar na barra "
+                      "embaixo da caixa e escolher o arquivo. Espere o nome dele aparecer no texto e só então envie.",
+        "bug_full": "### Log\n(o arquivo `%s` arrastado aparece aqui)",
         "language": "Idioma do launcher", "l_auto": "Automático", "freeze_tip":
             "Se o jogo travar, espere uns 10 segundos antes de fechar: o log registra onde ele parou.",
     },
@@ -337,8 +355,10 @@ STR = {
                         "as wide as it would be on a 16:9 screen, with the portrait at its corner.",
         "perf": "Performance", "parallel": "Emulation and graphics card in parallel",
         "parallel_d": "On (default), the game, the PS2's vector unit (VU1) and drawing run at the same time on "
-                      "different processor cores. Turn off only if something looks wrong on screen or the "
-                      "processor has 2 cores: everything then runs on one core, slower.",
+                      "different processor cores, with headroom to hold 60 frames per second. Off, everything runs "
+                      "on a single core: the picture is the same, but that core works close to its limit and the "
+                      "game may slow down on a weaker processor. Leave it on; turn it off only as a test if the "
+                      "picture breaks or the game hangs with your graphics driver.",
         "title_stats": "FPS in the title bar",
         "title_stats_d": "Shows frames per second and processor (CPU) and graphics card (GPU) use in the window "
                          "title. Not visible in fullscreen.",
@@ -401,6 +421,22 @@ STR = {
                     "the end of the last log into a text file, without your home folder's name. No game file is "
                     "included.",
         "report_done": "Report written to: ", "no_log": "No log yet: play once through the launcher.",
+        "bug": "Report a problem",
+        "bug_d": "Found a bug? The button opens a new report on the project's GitHub page in your browser, already "
+                 "holding your computer's details, and writes a .zip file with the report and the game's log.\n"
+                 "1. Describe what happened and how to repeat it.\n"
+                 "2. Drag the .zip file from the folder the launcher opened into the report's text box (or click "
+                 "the bar under it and pick the file). Without the log the cause can rarely be found.\n"
+                 "3. Check it and send it with your GitHub account. Nothing is sent on its own.",
+        "bug_done": "Report opened in the browser. Before sending, drag this file into its text box: ",
+        "bug_title": "[Bug] ",
+        "bug_what": "### What happened\n(describe the problem and where in the game)",
+        "bug_steps": "### How to repeat it\n(what you did before it happened)",
+        "bug_machine": "### Computer and options",
+        "bug_attach": "> **Before sending, attach the log:** drag the file `%s` into this text box. It is in the "
+                      "log folder the launcher has just opened. You can also click the bar under the box and "
+                      "pick the file. Wait for its name to show up in the text, then send.",
+        "bug_full": "### Log\n(the dragged file `%s` shows up here)",
         "language": "Launcher language", "l_auto": "Automatic", "freeze_tip":
             "If the game freezes, wait about 10 seconds before closing: the log records where it stopped.",
     },
@@ -1191,17 +1227,15 @@ class Backend(QObject):
             pass
         return platform.processor() or platform.machine() or "?"
 
-    @Slot()
-    def makeReport(self):
-        t = STR[self._lang()]
+    def _report_lines(self):
+        """(cabeçalho, fim do último log) do relatório, já sem o nome da pasta pessoal; log None se não há."""
         logs = sorted(self.log_dir().glob("run-*.log"))
-        if not logs:
-            self.message.emit(t["no_log"])
-            return
-        last = logs[-1]
-        with open(last, "rb") as f:
-            f.seek(max(0, last.stat().st_size - 60000))
-            tail = f.read().decode("utf-8", "replace").splitlines()[-300:]
+        last = logs[-1] if logs else None
+        tail = []
+        if last is not None:
+            with open(last, "rb") as f:
+                f.seek(max(0, last.stat().st_size - 60000))
+                tail = f.read().decode("utf-8", "replace").splitlines()[-300:]
         if WIN:
             system = "%s | cpu: %s, %s threads" % (platform.platform(), self._cpu_name(), os.cpu_count() or "?")
         else:
@@ -1211,12 +1245,62 @@ class Backend(QObject):
                 osr = "?"
             system = ("%s | kernel %s | glibc %s | cpu: %s, %s threads"
                       % (osr, platform.release(), platform.libc_ver()[1], self._cpu_name(), os.cpu_count() or "?"))
-        body = [GAME_TITLE + ": report", "version: " + self.version, "system: " + system,
+        head = [GAME_TITLE + ": report", "version: " + self.version, "system: " + system,
                 "gpu: " + self._gpu, "options: " + json.dumps({k: v for k, v in self.cfg.items() if k != "iso"}),
-                "disc ok: %s" % (not self.disc_problem()), "log: " + last.name] + self._perf_lines(last) + ["-" * 70] + tail
+                "disc ok: %s" % (not self.disc_problem()), "log: " + (last.name if last else "none")]
+        if last is not None:
+            head += self._perf_lines(last)
+        return [scrub(x) for x in head], [scrub(x) for x in tail], last
+
+    def _write_report(self, head, tail) -> Path:
         dest = self.log_dir() / time.strftime("report-%Y%m%d-%H%M%S.txt")
-        dest.write_text(scrub("\n".join(body)) + "\n")
-        self.message.emit(t["report_done"] + scrub(str(dest)))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text("\n".join(head + ["-" * 70] + tail) + "\n")
+        return dest
+
+    @Slot()
+    def makeReport(self):
+        t = STR[self._lang()]
+        head, tail, last = self._report_lines()
+        if last is None:
+            self.message.emit(t["no_log"])
+            return
+        self.message.emit(t["report_done"] + scrub(str(self._write_report(head, tail))))
+
+    def _write_bug_zip(self, head, tail, last) -> Path:
+        """Anexo do relato: o relatório e o último log inteiro (sem o nome da pasta pessoal) num .zip,
+        formato que o GitHub aceita arrastado para dentro do issue."""
+        dest = self.log_dir() / time.strftime("relato-%Y%m%d-%H%M%S.zip")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("report.txt", "\n".join(head + ["-" * 70] + tail) + "\n")
+            if last is not None:
+                with open(last, "rb") as f:
+                    f.seek(max(0, last.stat().st_size - 20 * 1024 * 1024))     # no máximo os últimos 20 MB
+                    z.writestr(last.name, scrub(f.read().decode("utf-8", "replace")))
+        return dest
+
+    def issue_url(self, head, attachment="") -> str:
+        """Endereço de "novo issue" no GitHub com o texto já preenchido: o que aconteceu (para a pessoa
+        escrever), os dados da máquina e o pedido de arrastar o anexo. O log não vai no texto: vai
+        como arquivo, no .zip."""
+        from urllib.parse import quote
+        t = STR[self._lang()]
+        body = [t["bug_attach"] % attachment, "", t["bug_what"], "", "", t["bug_steps"], "", "", t["bug_machine"], "```"] + head[1:] + ["```", "",
+                t["bug_full"] % attachment]
+        return "https://github.com/%s/issues/new?title=%s&body=%s" % (updater.REPO, quote(t["bug_title"]), quote("\n".join(body)))
+
+    @Slot()
+    def reportBug(self):
+        """Grava o anexo (.zip com o relatório e o log inteiro), abre a pasta dele e o issue preenchido
+        no navegador. O GitHub não aceita arquivo pelo endereço: a pessoa arrasta o .zip para o issue.
+        Nada é enviado sozinho: ela revisa o texto e envia com a própria conta do GitHub."""
+        t = STR[self._lang()]
+        head, tail, last = self._report_lines()
+        dest = self._write_bug_zip(head, tail, last)
+        self.openFolder("logs")                       # a pasta com o anexo, para arrastar
+        QDesktopServices.openUrl(QUrl(self.issue_url(head, dest.name)))
+        self.message.emit(t["bug_done"] + scrub(str(dest)))
 
 
 def play_direct() -> int:

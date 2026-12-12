@@ -720,6 +720,8 @@ ApplicationWindow {
                         Btn { text: t.report; implicitWidth: 190; onClicked: app.makeReport() }
                         Btn { text: t.open_logs; implicitWidth: 220; onClicked: app.openFolder("logs") }
                     }
+                    Label { text: t.bug_d; color: win.dim; font.pixelSize: 12; wrapMode: Text.WordWrap; Layout.fillWidth: true; Layout.topMargin: 8 }
+                    Btn { text: t.bug; implicitWidth: 220; onClicked: app.reportBug() }
                 }
             }
         }

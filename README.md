@@ -124,7 +124,7 @@ The same on Linux and Windows. In a release it is what the download opens; from 
 | Graphics | graphics API (Vulkan or OpenGL); internal resolution (480p to 4K); aspect ratio (4:3, 16:9, 21:9); at 21:9, the field of view (hybrid or maximum) and a 16:9-wide dialogue box; the display the game opens on, fullscreen, vertical sync, FPS in the title bar; the parallel mode |
 | Controls | keyboard as controller 1 on/off and its keys; shortcuts that quit the game (keyboard and controller) |
 | Saves & data | the memory card's saves, backup, `.zip` export, import of a PCSX2 `.ps2` card (the current card is backed up first) |
-| Support | what to try if the game is slow, log folder, a problem report (system, graphics card, options, frame-rate summary) without your home folder's name |
+| Support | what to try if the game is slow, log folder, a problem report (system, graphics card, options, frame-rate summary) without your home folder's name; a button that opens a new GitHub issue already filled in with your computer's details and writes a `.zip` with the report and the log for you to drag into it (you review and send it with your own account) |
 
 The interface is in Portuguese (Brazil) or English, chosen from the system language; it can be
 changed in the sidebar.

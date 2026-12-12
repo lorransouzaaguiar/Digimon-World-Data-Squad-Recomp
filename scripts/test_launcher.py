@@ -135,6 +135,28 @@ def main():
         text = rep[-1].read_text() if rep else ""
         check("min 57.5" in text and "median 60.0" in text, "faixa de fps no relatório")
         check(str(Path.home()) not in text, "sem o nome da pasta pessoal")
+        from urllib.parse import unquote
+        (logs / "run-20260101-000001.log").write_text(
+            "".join("[x] linha %d %s\n" % (i, "y" * 60) for i in range(400)) + str(Path.home()) + "/x\n[speed] 60.0 fps\n")
+        head, tail, last = b._report_lines()
+        z = b._write_bug_zip(head, tail, last)
+        with zipfile.ZipFile(z) as zf:
+            names, whole = zf.namelist(), zf.read(last.name).decode()
+        check(names == ["report.txt", last.name] and "linha 0 " in whole and str(Path.home()) not in whole,
+              "relato: anexo .zip com o relatório e o log inteiro, sem a pasta pessoal")
+        url = b.issue_url(head, z.name)
+        body = unquote(url)
+        check(url.startswith("https://github.com/lorransouzaaguiar/Digimon-World-Data-Squad-Recomp/issues/new?title="),
+              "relato: abre um issue novo no repositório do projeto")
+        check("system: " in body and "gpu: " in body and "options: " in body and z.name in body,
+              "relato: leva sistema, placa, opções e o nome do arquivo a arrastar")
+        check("linha 399" not in body and len(url) < 4000 and str(Path.home()) not in body,
+              "relato: o log não vai no texto, só no anexo (%d caracteres)" % len(url))
+        for f in logs.glob("run-*.log"):
+            f.unlink()
+        head, tail, last = b._report_lines()
+        z = b._write_bug_zip(head, tail, last)
+        check(last is None and z.exists() and "issues/new" in b.issue_url(head, z.name), "relato: funciona sem log nenhum")
         del app
     print("launcher ok" if not fails else "%d FALHA(S)" % fails)
     return 1 if fails else 0

@@ -88,6 +88,8 @@
 - [x] Ultrawide híbrido (padrão) × campo máximo, opção nova na aba Gráficos (`DWDS_WS_FOV`): em 21:9 a borda do mapa na Sneyato Forest some; conferido sem janela em floresta, ilha, batalha, cenas e menu do △; 16:9 e 4:3 bit a bit iguais, 21:9 "máximo" igual ao de antes; testes do launcher passam. Falta ele ver
 - [x] Proporções com suporte: só 4:3, 16:9 e 21:9 (decisão do usuário); 16:10 e 32:9 saíram do launcher, do `run.sh --direct`, dos READMEs e das notas da v1.0.0. A opção do campo de visão só aparece com 21:9 escolhido (conferido por captura fora da tela)
 - [x] "Caixa de diálogo em 16:9" (opção do launcher, só em 21:9; `DWDS_WS_DIALOG`): conferida sem janela na conversa com o Sampson em 21:9; desligada, 21:9 igual a antes; 16:9 e 4:3 sem mudança; testes do launcher passam. O usuário testou na janela: ficou bom
+- [x] Texto de ajuda da opção "em paralelo" reescrito (medido: numa thread só, ela fica ~90% ocupada na floresta em 21:9/1440p; em paralelo sobra folga)
+- [x] Suporte → "Relatar um problema": grava um `.zip` (relatório + log inteiro, sem a pasta pessoal), abre a pasta dele e abre no navegador um issue novo do repositório já preenchido só com os dados da máquina e as opções (o log não vai no texto, decisão do usuário); o `.zip` é arrastado para o issue pela pessoa, porque o GitHub não aceita anexo pelo endereço. Nada é enviado sozinho e não há credencial no launcher. Testes passam; o navegador abrindo de verdade **não verificado**, e o issue só funciona para terceiros quando o repositório for público
 
 ## Não testado / limites conhecidos
 
