@@ -87,6 +87,7 @@
 - [x] Legenda das cenas com o nome por cima da fala ("Marcus", 16:9 e 21:9): nome e fala são textos separados na mesma linha; conferido sem janela em 21:9 nas 4 gravações dele; boot em 16:9, estados e 4:3 sem mudança. Falta ele ver
 - [x] Ultrawide híbrido (padrão) × campo máximo, opção nova na aba Gráficos (`DWDS_WS_FOV`): em 21:9 a borda do mapa na Sneyato Forest some; conferido sem janela em floresta, ilha, batalha, cenas e menu do △; 16:9 e 4:3 bit a bit iguais, 21:9 "máximo" igual ao de antes; testes do launcher passam. Falta ele ver
 - [x] Proporções com suporte: só 4:3, 16:9 e 21:9 (decisão do usuário); 16:10 e 32:9 saíram do launcher, do `run.sh --direct`, dos READMEs e das notas da v1.0.0. A opção do campo de visão só aparece com 21:9 escolhido (conferido por captura fora da tela)
+- [x] "Caixa de diálogo em 16:9" (opção do launcher, só em 21:9; `DWDS_WS_DIALOG`): conferida sem janela na conversa com o Sampson em 21:9; desligada, 21:9 igual a antes; 16:9 e 4:3 sem mudança; testes do launcher passam. O usuário testou na janela: ficou bom
 
 ## Não testado / limites conhecidos
 

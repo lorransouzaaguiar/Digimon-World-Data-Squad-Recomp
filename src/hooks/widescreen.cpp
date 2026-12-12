@@ -153,6 +153,17 @@ bool squeeze_movie(ps2::GsPrimInfo &p, float f) {
 // já calcula pela projeção; o avanço das letras é de 4:3. Cada texto é estreitado em torno do
 // próprio começo: letras seguidas na mesma altura, cada uma um avanço à direita da anterior (cada
 // letra vem em dois sprites: a sombra, 2 px à direita, e depois a letra).
+// Quanto a caixa de diálogo alarga para cada lado, em pixels do quadro: até a borda da tela ou, com
+// DWDS_WS_DIALOG=16:9 (opção do launcher para o 21:9), só até a largura de uma tela 16:9 no meio.
+float dialog_edge(float c, float f) {
+    static const bool narrow = [] {
+        const char *v = std::getenv("DWDS_WS_DIALOG");
+        return v && v[0] == '1';
+    }();
+    constexpr float k169 = (16.0f / 9.0f) / (4.0f / 3.0f);
+    return narrow && f > k169 ? (c / f) * (k169 - 1.0f) : c - c / f;
+}
+
 // Quadro em que o corpo de uma caixa de diálogo foi visto (widen_dialog) e a faixa da tela dela.
 std::uint64_t g_dialog_frame = ~0ull;
 bool dialog_open() { return g_dialog_frame != ~0ull && ps2::frame_count() - g_dialog_frame <= 1; }
@@ -190,7 +201,7 @@ bool squeeze_text(ps2::GsPrimInfo &p, float f) {
     // junto com o retrato (como no original, em que ficam logo ao lado dele).
     float y1 = p.y[0];
     for (int i = 1; i < p.count; ++i) y1 = std::max(y1, p.y[i]);
-    const float c = frame_centre(p), shift = dialog_open() && in_dialog_band(p, y, y1) ? c - c / f : 0.0f;
+    const float c = frame_centre(p), shift = dialog_open() && in_dialog_band(p, y, y1) ? dialog_edge(c, f) : 0.0f;
     for (int i = 0; i < p.count; ++i) p.x[i] = line_x - shift + (p.x[i] - line_x) / f;
     return true;
 }
@@ -276,7 +287,7 @@ bool widen_dialog(ps2::GsPrimInfo &p, float f) {
         y0 = std::min(y0, p.y[i]);
         y1 = std::max(y1, p.y[i]);
     }
-    const float c = frame_centre(p), column = 2.0f * c / f, edge = c - c / f;
+    const float c = frame_centre(p), column = 2.0f * c / f, edge = dialog_edge(c, f);
     const std::uint32_t texture_width = 1u << ((p.tex0 >> 26) & 15u);
     const bool wide = x1 - x0 >= 0.5f * column;
     // o retrato começa acima da caixa e vai até o pé da tela: y 237..448 e 136 px de largura nas

@@ -557,6 +557,10 @@ ApplicationWindow {
                             onActivated: i => app.setOpt("fov", modes[i])
                         }
                     }
+                    Toggle {
+                        visible: (app.rev, app.opt("aspect") === "21:9")
+                        optKey: "dialog_169"; label: t.dialog_169; hint: t.dialog_169_d
+                    }
                 }
                 Card {
                     heading: t.window

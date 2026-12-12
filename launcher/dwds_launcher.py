@@ -91,6 +91,7 @@ DEFAULTS = {
     "res": 480,              # altura da imagem: 480 (original) | 720 | 1080 | 1440 | 2160 (PS2_SCALE 1..5)
     "aspect": "4:3",         # proporção: 4:3 (original) | 16:9 | 21:9 (PS2_ASPECT)
     "fov": "hybrid",         # só em 21:9: hybrid = alarga até o 16:9 e o resto é zoom | max = campo máximo (DWDS_WS_FOV)
+    "dialog_169": False,     # só em 21:9: caixa de diálogo da largura de uma tela 16:9, no meio (DWDS_WS_DIALOG=16:9)
     "parallel": True,        # emulação, VU1 e GS em threads separadas (padrão do toolkit); off = PS2_ONE_THREAD
     "title_stats": False,    # FPS/CPU/GPU na barra de título da janela (PS2_TITLE_STATS)
     "keyboard": True,
@@ -205,6 +206,9 @@ STR = {
                   "shaders de computação). Mais lento em resolução alta e menos testado.",
         "api_note": "Se a API escolhida não estiver disponível, o jogo abre com a outra.",
         "vk_missing": "Vulkan não foi encontrado neste sistema: o jogo vai abrir com OpenGL.",
+        "dialog_169": "Caixa de diálogo em 16:9",
+        "dialog_169_d": "Em 21:9 a caixa de diálogo vai de ponta a ponta da tela. Ligado, ela fica no meio com a "
+                        "largura que teria numa tela 16:9, com o retrato no canto dela.",
         "perf": "Desempenho", "parallel": "Emulação e placa de vídeo em paralelo",
         "parallel_d": "Ligado (padrão), o jogo, a unidade vetorial do PS2 (VU1) e o desenho rodam ao mesmo tempo em "
                       "núcleos diferentes do processador. Desligue só se aparecer algo estranho na tela ou se o "
@@ -328,6 +332,9 @@ STR = {
                   "compute shaders). Slower at high resolutions and less tested.",
         "api_note": "If the chosen API is unavailable, the game starts with the other.",
         "vk_missing": "Vulkan was not found on this system: the game will start with OpenGL.",
+        "dialog_169": "Dialogue box at 16:9",
+        "dialog_169_d": "At 21:9 the dialogue box goes from edge to edge of the screen. On, it stays in the middle "
+                        "as wide as it would be on a 16:9 screen, with the portrait at its corner.",
         "perf": "Performance", "parallel": "Emulation and graphics card in parallel",
         "parallel_d": "On (default), the game, the PS2's vector unit (VU1) and drawing run at the same time on "
                       "different processor cores. Turn off only if something looks wrong on screen or the "
@@ -440,7 +447,7 @@ class Backend(QObject):
             self.cfg[k] = clean_combo(self.cfg[k], key_valid)
         for k in COMBO_PADS:
             self.cfg[k] = clean_combo(self.cfg[k], dict(PAD_BUTTONS).__contains__)
-        for k in ("fullscreen", "vsync", "title_stats", "keyboard", "check_updates", "parallel"):
+        for k in ("fullscreen", "vsync", "title_stats", "keyboard", "check_updates", "parallel", "dialog_169"):
             self.cfg[k] = bool(self.cfg[k])
         for k in ("display", "iso"):
             if not isinstance(self.cfg[k], str):
@@ -995,6 +1002,7 @@ class Backend(QObject):
         env["PS2_WINDOW_SIZE"] = "%dx%d" % (round(h * aw / ah), h)
         env["PS2_ASPECT"] = c["aspect"]
         env["DWDS_WS_FOV"] = c["fov"]
+        env["DWDS_WS_DIALOG"] = "16:9" if c["dialog_169"] else "full"
         if not c["parallel"]:
             env["PS2_ONE_THREAD"] = "1"
         if c["vsync"]:
@@ -1031,9 +1039,9 @@ class Backend(QObject):
 
     def _config_header(self) -> str:
         c = self.cfg
-        return ("Config: launcher %s | renderer=%s res=%s aspect=%s fov=%s parallel=%s fullscreen=%s vsync=%s title_stats=%s "
+        return ("Config: launcher %s | renderer=%s res=%s aspect=%s fov=%s dialog169=%s parallel=%s fullscreen=%s vsync=%s title_stats=%s "
                 "keyboard=%s keymap=%s quit=%s/%s display=%s | GPU: %s\n"
-                % (self.version, c["renderer"], c["res"], c["aspect"], c["fov"], c["parallel"], c["fullscreen"], c["vsync"], c["title_stats"], c["keyboard"],
+                % (self.version, c["renderer"], c["res"], c["aspect"], c["fov"], c["dialog_169"], c["parallel"], c["fullscreen"], c["vsync"], c["title_stats"], c["keyboard"],
                    len(c["keymap"]), c["quit_keys"] or "off", c["quit_pad"] or "off", "auto" if not c["display"] else "set",
                    self._gpu))
 

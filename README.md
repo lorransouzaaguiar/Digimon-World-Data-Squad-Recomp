@@ -121,7 +121,7 @@ The same on Linux and Windows. In a release it is what the download opens; from 
 | Screen | What it does |
 |---|---|
 | Play | the disc image (`.iso`), detected graphics card, version, Play button; updates (see below) |
-| Graphics | graphics API (Vulkan or OpenGL); internal resolution (480p to 4K); aspect ratio (4:3, 16:9, 21:9); at 21:9, the field of view (hybrid or maximum); the display the game opens on, fullscreen, vertical sync, FPS in the title bar; the parallel mode |
+| Graphics | graphics API (Vulkan or OpenGL); internal resolution (480p to 4K); aspect ratio (4:3, 16:9, 21:9); at 21:9, the field of view (hybrid or maximum) and a 16:9-wide dialogue box; the display the game opens on, fullscreen, vertical sync, FPS in the title bar; the parallel mode |
 | Controls | keyboard as controller 1 on/off and its keys; shortcuts that quit the game (keyboard and controller) |
 | Saves & data | the memory card's saves, backup, `.zip` export, import of a PCSX2 `.ps2` card (the current card is backed up first) |
 | Support | what to try if the game is slow, log folder, a problem report (system, graphics card, options, frame-rate summary) without your home folder's name |

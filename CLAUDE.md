@@ -54,7 +54,8 @@ pacotes de release e atualização automática no mesmo modelo do port de Digimo
   janela (DATS e mensagens ok). Depois, pelos relatos dele: retrato do Creepymon no canto e clarão
   rosa da cena dele de ponta a ponta — confirmados por ele. O `./run.sh` passou a abrir o launcher (`--direct` = jogo direto) e ele
   joga em 21:9 por ali. Legenda das cenas com o nome por cima da fala corrigida e ultrawide híbrido
-  (opção "Campo de visão no ultrawide" no launcher, `DWDS_WS_FOV=hybrid|max`), **falta ele ver**. Para testar sem tocar
+  (opção "Campo de visão no ultrawide" no launcher, `DWDS_WS_FOV=hybrid|max`) e "Caixa de diálogo em 16:9"
+  (`DWDS_WS_DIALOG=16:9`, só em 21:9); o usuário testou a caixa em 16:9 na janela (ok). Para testar sem tocar
   no executável em uso: `build-dev/`.
 
 ## Método e base técnica

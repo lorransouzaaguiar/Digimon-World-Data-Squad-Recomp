@@ -120,7 +120,7 @@ Nunca compartilhe arquivos do jogo, nem os anexe a relatos de bug.
 | Tela | O que faz |
 |---|---|
 | Jogar | a imagem do disco (`.iso`), placa de vídeo detectada, versão, botão Jogar; atualizações (veja abaixo) |
-| Gráficos | API gráfica (Vulkan ou OpenGL); resolução interna (480p a 4K); proporção (4:3, 16:9, 21:9); em 21:9, o campo de visão (híbrido ou máximo); o monitor em que o jogo abre, tela cheia, sincronização vertical, FPS na barra de título; o modo paralelo |
+| Gráficos | API gráfica (Vulkan ou OpenGL); resolução interna (480p a 4K); proporção (4:3, 16:9, 21:9); em 21:9, o campo de visão (híbrido ou máximo) e a caixa de diálogo na largura do 16:9; o monitor em que o jogo abre, tela cheia, sincronização vertical, FPS na barra de título; o modo paralelo |
 | Controles | teclado como controle 1 (liga/desliga) e suas teclas; atalhos que fecham o jogo (teclado e controle) |
 | Saves e dados | os saves do memory card, backup, exportação em `.zip`, importação de cartão `.ps2` do PCSX2 (o cartão atual ganha um backup antes) |
 | Suporte | o que tentar se o jogo estiver lento, pasta de logs, relatório de problema (sistema, placa de vídeo, opções, resumo de FPS) sem o nome da sua pasta pessoal |
